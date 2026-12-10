@@ -64,6 +64,7 @@ const FOIL_METAL = 0.5;
 const FALZ = { depth: 0.55, width: 1.3 };
 const HINGE = { full: 2.5, end: 7, keep: 0.12 };   // Gelenk am Rücken: bis full mm nur 12 % der Pappenstärke (an der Außenseite), bis end mm wieder volle Stärke   // Rinne am Gelenk (mm), wie im Höhenfeld des Deckels   // Metallanteil der Folie (B-Kanal der Rauheitskarte)
 // Prägung der Wortmarke in Millimetern
+const BLIND_DEPTH = 0.42;       // Blindprägung um ein Folienlogo: so tief ist die Fläche eingedrückt (mm)
 const DEBOSS = 0.9;             // so tief liegt die Schrift an der Kante
 const BLOAT = 0.45;             // so weit wölbt sich die Schrift zur Mitte der Striche wieder hoch
 
@@ -347,22 +348,24 @@ function withCoverPaper(mat, boardMm, foil = false) {
     Object.assign(sh.uniforms, { cpNormal: { value: paper.normal }, cpTone: { value: paper.tone }, cpRep: { value: rep }, cpTint: { value: tint }, cpFoil: { value: foilC }, cpFoilSpec: { value: new THREE.Vector3(...FOIL.spec) } });
     sh.fragmentShader = 'uniform sampler2D cpNormal;\nuniform sampler2D cpTone;\nuniform vec2 cpRep;\nuniform vec3 cpTint;\nuniform vec3 cpFoil;\nuniform vec3 cpFoilSpec;\n' + sh.fragmentShader
       .replace('#include <map_fragment>', `#include <map_fragment>
-	float foilM = 0.0;
+	float foilM = 0.0, blindM = 0.0;
 	vec3 printC = diffuseColor.rgb;   // die gedruckte Farbe an dieser Stelle (foil.fromPrint: die Folie nimmt sie an, z. B. Silber und Pink in einem Logo)
 	#if defined( USE_METALNESSMAP ) && ${foil ? 1 : 0}
 	foilM = clamp( texture2D( metalnessMap, vMetalnessMapUv ).b / ${FOIL_METAL.toFixed(3)}, 0.0, 1.0 );
+	blindM = texture2D( metalnessMap, vMetalnessMapUv ).r * ( 1.0 - foilM );   // eingedrückte Fläche ohne Folie
 	#endif
 	#ifdef USE_MAP
 	vec2 cpUv = vMapUv * cpRep;
 	float cpT = 0.6 * texture2D( cpTone, cpUv ).r + 0.4 * texture2D( cpTone, mat2( 0.254, -0.191, 0.191, 0.254 ) * cpUv + vec2( 0.53, 0.19 ) ).r;   // zwei Lagen, gedreht und in zwei Maßstäben: keine Kachelwiederholung
-	diffuseColor.rgb *= mix( vec3( 1.0 ), cpTint * mix( 1.0, cpT, ${COVER_PAPER.tone.toFixed(3)} ), 1.0 - foilM );
+	vec3 paperF = mix( cpTint * mix( 1.0, cpT, ${COVER_PAPER.tone.toFixed(3)} ), vec3( 1.12 * mix( 1.0, cpT, ${(COVER_PAPER.tone * 0.4).toFixed(3)} ) ), 0.7 * blindM );   // gepresst: heller, weniger wolkig
+	diffuseColor.rgb *= mix( vec3( 1.0 ), paperF, 1.0 - foilM );
 	diffuseColor.rgb = mix( diffuseColor.rgb, ${FOIL.fromPrint ? 'printC' : 'cpFoil'} * mix( 1.0, texture2D( cpTone, cpUv ).r, ${FOIL.tone.toFixed(3)} ), foilM );
 	#endif
 	#if defined( USE_AOMAP ) && ${foil ? 1 : 0}
 	diffuseColor.rgb *= texture2D( aoMap, vAoMapUv ).r;   // Kontur der Prägung und Falz auch im direkten Licht
 	#endif`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-	roughnessFactor = mix( roughnessFactor, ${FOIL.rough.toFixed(3)}, foilM );`)
+	roughnessFactor = mix( mix( roughnessFactor, 0.56, blindM ), ${FOIL.rough.toFixed(3)}, foilM );   // Blindprägung: geglättet, sanfter Schimmer`)
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
 	metalnessFactor = mix( metalnessFactor, ${FOIL.metal.toFixed(3)}, foilM );`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
@@ -374,7 +377,7 @@ function withCoverPaper(mat, boardMm, foil = false) {
 	reflectedLight.indirectSpecular *= mix( 1.0, ${FOIL.env.toFixed(3)}, foilM );   // Folie: die große Deckenfläche spiegelt sich kaum (bleibt dunkel), der Glanz kommt als Lichtkante auf der Wölbung`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 	#if defined( USE_MAP ) && defined( USE_NORMALMAP_TANGENTSPACE )
-	{ vec3 dN = texture2D( cpNormal, cpUv ).xyz * 2.0 - 1.0; normal = normalize( normal + tbn * vec3( dN.xy * ${COVER_PAPER.amt.toFixed(3)} * ( 1.0 - ${FOIL.fiber.toFixed(3)} * foilM ), 0.0 ) ); }
+	{ vec3 dN = texture2D( cpNormal, cpUv ).xyz * 2.0 - 1.0; normal = normalize( normal + tbn * vec3( dN.xy * ${COVER_PAPER.amt.toFixed(3)} * ( 1.0 - ${FOIL.fiber.toFixed(3)} * foilM ) * ( 1.0 - 0.72 * blindM ), 0.0 ) ); }
 	#endif`);
   };
   mat.customProgramCacheKey = () => `cover-paper-${foil ? 1 : 0}-${FOIL.fromPrint ? 1 : 0}`;
@@ -467,6 +470,13 @@ function coverFinish(image, mode = 'wordmark', opt = {}) {
   const dome = boxBlur(mask, S, SH, Math.round(1.6 * pxPerMm));  // Wölbung zur Strichmitte
   const occl = boxBlur(mask, S, SH, Math.round(0.9 * pxPerMm));
   const pillow = dark ? boxBlur(mask, S, SH, Math.round(0.7 * pxPerMm)) : null;               // Folie: das Papier gibt zur Prägung hin leicht nach
+  let blindW = null;   // opt.blind: Form einer Blindprägung (schwarz = eingedrückt, ohne Farbe), z. B. eine Plakette um das Folienlogo
+  if (opt.blind) {
+    const c3 = document.createElement('canvas'); c3.width = S; c3.height = SH; const x3 = c3.getContext('2d', { willReadFrequently: true }); x3.drawImage(opt.blind, 0, 0, S, SH);
+    const bp = x3.getImageData(0, 0, S, SH).data, bm = new Float32Array(N);
+    for (let i = 0; i < N; i++) bm[i] = 1 - (bp[i * 4] * 0.3 + bp[i * 4 + 1] * 0.59 + bp[i * 4 + 2] * 0.11) / 255;
+    blindW = boxBlur(bm, S, SH, Math.max(1, Math.round(0.22 * pxPerMm)));   // weiche Wand der Prägung
+  }
   const distIn = dark ? distanceInside(mask, S, SH) : null;                                    // Folie: Abstand zur Buchstabenkante (px) für das Kissen
   const wallF = dark ? boxBlur(mask, S, SH, 1) : null;                                         // Folie: steile Prägekante (0,1 mm)
   const GS = 512, grain = valueNoise(GS, 3, 5, 64), fib = paper.height;   // Korn und Fasern gekachelt
@@ -482,9 +492,10 @@ function coverFinish(image, mode = 'wordmark', opt = {}) {
       const letter = -FOIL.depth + FOIL.bulge * Math.sqrt(Math.max(0, 1 - t * t));
       h = (1 - wallF[i]) * -0.05 * pillow[i] + wallF[i] * letter + 0.01 * (g - 0.5) + gx;
     } else h = -DEBOSS * wall[i] + BLOAT * dome[i] * soft[i] + 0.02 * (g - 0.5) * (1 - soft[i]) + gx;
+    if (blindW) h -= BLIND_DEPTH * blindW[i];
     height[i] = h * rim; lo = Math.min(lo, h * rim); hi = Math.max(hi, h * rim);
     ao[i] = dark
-      ? (1 - 0.1 * soft[i] * (1 - occl[i])) * (1 + gx * 0.6)   // Folie: keine Kontur, nur im Falz dunkler; Licht und Glanz kommen aus der Wölbung
+      ? (1 - 0.1 * soft[i] * (1 - occl[i])) * (1 + gx * 0.6) * (blindW ? 1 - 1.1 * blindW[i] * (1 - blindW[i]) : 1)   // Folie: keine Kontur, nur im Falz dunkler (und an der Wand einer Blindprägung); Licht und Glanz kommen aus der Wölbung
       : (1 - 0.7 * soft[i] * (1 - occl[i])) * (1 + gx * 0.5);   // in der Vertiefung und im Falz weniger Umgebungslicht
   }
   if (dark) {   // Treppen aus dem Abstandsfeld glätten
@@ -499,7 +510,7 @@ function coverFinish(image, mode = 'wordmark', opt = {}) {
   const rc = document.createElement('canvas'); rc.width = S; rc.height = SH;
   const rctx = rc.getContext('2d'); const ri = rctx.createImageData(S, SH);
   for (let i = 0; i < N; i++) {
-    ri.data[i * 4] = dark ? 0 : soft[i] * 255;                                     // R: Clearcoat nur auf der Wortmarke (Folie: keiner)
+    ri.data[i * 4] = dark ? (blindW ? blindW[i] * 255 : 0) : soft[i] * 255;        // R: Clearcoat nur auf der Wortmarke; bei Folie: Fläche der Blindprägung (Shader: glatter, heller)
     ri.data[i * 4 + 1] = (dark ? 0.97 - 0.45 * soft[i] : 0.9 - 0.6 * soft[i]) * 255;   // G: Rauheit (Papier stumpf, Folie seidenmatt)
     ri.data[i * 4 + 2] = dark ? soft[i] * FOIL_METAL * 255 : 0; ri.data[i * 4 + 3] = 255;   // B: Metall (Folie: der Glanz in Braun, nicht weiß); im Shader auch die Maske der Folie
   }
@@ -1402,7 +1413,7 @@ function scheduleLoad() {
       if (p === 1) {
         scheduleLoad();
         if (!state.finish && !state.finishPending && state.manifest.finish !== 'none') { state.finishPending = true; setTimeout(async () => {   // Prägung erst nach dem ersten Bild rechnen (auf dem Handy dauert das)
-          state.finish = coverFinish(t.image, state.manifest.finish || 'wordmark', { mask: await finishMask('front') });
+          state.finish = coverFinish(t.image, state.manifest.finish || 'wordmark', { mask: await finishMask('front'), blind: await finishMask('blind') });
           if (state.sheets[0]?.front.map === t) applyFinish(state.sheets[0].front);
         }, 150); }
       }

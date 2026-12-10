@@ -1,4 +1,4 @@
-# Demo-Buch: html67 (schwarzes Querformat, Logo in Silber und Pink geprägt, pinkes Vorsatz). Bauen: ./blackwell bauen books/html67
+# Demo-Buch: html67 (schwarzes Querformat, Plakette blind geprägt, Logo in Silber-, Pink- und Grünfolie, pinkes Vorsatz). Bauen: ./blackwell bauen books/html67
 titel: html67
 untertitel: A new AI, app ’n web standard
 autor: The Wilhelm Project
@@ -6,9 +6,10 @@ format: [297, 167]             # quer, 16:9 wie die Folien
 logo: logo.svg
 deckel:
   bezug: schwarz               # raues schwarzes Bezugspapier
-  veredelung: folie-druck      # Folie in den Farben des Logos: Silber und Pink
+  veredelung: folie-druck      # Folie in den Farben des Logos: Silber, Pink, Grün
+  blind: plakette.svg          # die abgerundete Plakette um das Logo, blind geprägt
   schrift: jost
-  logo_breite: 0.62
+  logo_breite: 0.7
   logo_position: mitte
   ruecken: logo
   kapitalband: "#fc10b4"

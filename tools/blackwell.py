@@ -423,8 +423,14 @@ def cmd_build(a):
     else:
         endp = '<section class="pg endpaper"></section>'
     cvars = f'--bezug: {b["_bezug"]}; --logo-w: {lw:.1f}%; --vorsatz: {vorsatz}; --wortmarke-farbe: {ink}; {fvars}'
+    blind = dk.get('blind')   # zusätzliche Blindprägung: Datei mit derselben Größe (viewBox) wie das Logo, z. B. eine Plakette darum
+    if blind:
+        if not lf or not (d / blind).exists(): sys.exit(f'deckel.blind: braucht ein Logo als Datei und die Datei {d / blind}')
+        if ver in ('keine', 'weiss-gepraegt') or karton: sys.exit('deckel.blind geht mit Folie auf Bezugspapier (veredelung: folie-…)')
+        endp += f'<section class="pg cover form{pos}"><img class="logo" src="{(d / blind).as_uri()}" alt=""></section>'
+    n_cov = (5 if ep else 4) + (1 if blind else 0)
     (out / 'druck' / 'umschlag.html').write_text(page_doc(cvars, front + back + form + endp, W, H, 'Umschlag', face, FIT_JS), encoding='utf-8')
-    print_pdf(out / 'druck' / 'umschlag.html', out / 'druck' / 'umschlag.pdf', W, H, 5 if ep else 4)
+    print_pdf(out / 'druck' / 'umschlag.html', out / 'druck' / 'umschlag.pdf', W, H, n_cov)
     rk = dk.get('ruecken', 'titel')
     sin = f'<span class="stitle">{title}</span>' if rk == 'titel' or (rk == 'logo' and not logo) else f'<img class="slogo {tone}" src="{logo}" alt="">' if rk == 'logo' else ''
     sp = f'<section class="pg spine">{sin if printed else ""}</section><section class="pg spine form">{sin}</section>'
@@ -461,6 +467,7 @@ def cmd_build(a):
     elif ver != 'keine':
         cmd += ['--finish', 'foil', '--finish-mask', f'{out / "druck" / "umschlag.pdf"}:3'] + (['--foil-print'] if fp else ['--foil-color', foil_color])
         if rk != 'leer': cmd += ['--finish-mask-spine', f'{out / "druck" / "ruecken.pdf"}:2']
+        if blind: cmd += ['--finish-mask-blind', f'{out / "druck" / "umschlag.pdf"}:{n_cov}']
     if not lf:   # Wortmarke: aus der Form (Umschlag Seite 3) als PNG mit Transparenz, fürs weiße Logo oben links
         pg = pymupdf.open(out / 'druck' / 'umschlag.pdf')[2]
         im = np.asarray(Image.open(__import__('io').BytesIO(pg.get_pixmap(dpi=200).tobytes('png'))).convert('L'), np.float32)

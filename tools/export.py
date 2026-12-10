@@ -58,6 +58,7 @@ ap.add_argument('--plate', choices=['all', 'right', 'none'], default='all', help
 # Veredelung aus den Druckdaten statt aus der Helligkeit geraten (sonst werden z. B. dunkle Fotos auf dem Deckel zu Folie)
 ap.add_argument('--finish-mask', help='Form der Veredelung auf dem Vorderdeckel: datei.pdf:seite oder Bild (schwarz = Folie/Prägung, weiß oder transparent = keine), Format wie --front')
 ap.add_argument('--finish-mask-spine', help='dasselbe für den Rücken, Format wie --spine')
+ap.add_argument('--finish-mask-blind', help='zusätzliche Blindprägung auf dem Vorderdeckel (Form wie --finish-mask): eingedrückt, ohne Farbe, z. B. eine Plakette um das Folienlogo')
 ap.add_argument('--finish-layer', help='Ebene (OCG) in den PDFs von --front und --spine, die die Veredelung trägt (z. B. Foil): Maske = mit minus ohne Ebene')
 ap.add_argument('--foil-color', help='Folienfarbe, z. B. "#3c2216" (Standard: braune Pigmentfolie)')
 ap.add_argument('--foil-print', action='store_true', help='Folie in den Farben des gedruckten Deckels (mehrfarbig); die Maske sagt nur, wo')
@@ -254,6 +255,9 @@ if a.finish_mask or a.finish_layer:   # gleicher Ausschnitt und gleiche Pixelgr�
     form = finish_form(a.finish_mask, front_page, z_front, 2) if a.finish_mask else layer_form(front_page, z_front, a.finish_layer, 2, 'auf dem Deckel')
     form.save(os.path.join(pages_dir, 'finish-front.png'), optimize=True); finish_mask['front'] = 'finish-front.png'
     front_page = front_page.parent[front_page.number]   # neu laden: mit --finish-layer ist die Ebene jetzt aus
+if a.finish_mask_blind:
+    if a.finish != 'foil': sys.exit('--finish-mask-blind braucht --finish foil')
+    finish_form(a.finish_mask_blind, front_page, 2048 / front_page.rect.width, 2).save(os.path.join(pages_dir, 'finish-blind.png'), optimize=True); finish_mask['blind'] = 'finish-blind.png'
 front = render(front_page, 2048)
 save(front, '001.jpg', 86, small=False)
 save(front.resize((1280, round(1280 * front.height / front.width)), Image.LANCZOS), '001s.jpg', small=False)

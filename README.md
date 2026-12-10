@@ -21,7 +21,7 @@ Benannt nach Elizabeth Blackwell (1707–1758), die für *A Curious Herbal* 500 
 ```bash
 git clone https://github.com/svekesi/blackwell && cd blackwell
 ./setup.sh                                  # Python-Umgebung; braucht Python 3.10+ und Google Chrome
-./blackwell bauen books/beispiel            # baut das Beispiel im Hausstil (books/html67: die Live-Demo, schwarz mit Silber-Pink-Folie)
+./blackwell bauen books/beispiel            # baut das Beispiel im Hausstil (books/html67: die Live-Demo, schwarz, Plakette blind geprägt, Logo in farbiger Folie)
 ./blackwell zeigen books/beispiel           # http://127.0.0.1:4410/…
 ```
 
@@ -57,6 +57,7 @@ deckel:
   veredelung: weiss-gepraegt # weiss-gepraegt (weiß gedruckt, eingeprägt, satiniert) · keine
                              # nur auf Bezugspapier: blind · folie-braun -schwarz -weiss -rot -gold -silber
                              # folie-druck: Folie in den Farben des Logos, auch mehrfarbig (Logo farbig anlegen)
+  # blind: plakette.svg      # dazu eine Fläche blind geprägt (gleiche viewBox wie das Logo), z. B. eine Plakette um das Folienlogo
   schrift: jost              # jost (geometrisch, klein) · grotesk breit kunst antiqua elegant plakat rund futura
   wortmarke: "maria\nmusterfrau"
   logo_breite: 0.68          # Anteil der Seitenbreite

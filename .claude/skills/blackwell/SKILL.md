@@ -22,7 +22,8 @@ Frag nur, was fehlt. Nenn bei jeder Frage den Standard, damit die Person einfach
 6. **Veredelung** der Wortmarke bzw. des Logos: `weiss-gepraegt` (weiß gedruckt, eingeprägt, satiniert; Standard, für dunkle Deckel),
    `keine`; nur auf Bezugspapier auch `blind` (Blindprägung), `folie-braun`, `folie-schwarz`, `folie-weiss`, `folie-rot`, `folie-gold`,
    `folie-silber` (dann wird der Rückentitel mitgeprägt), `folie-druck` (Folie in den Farben des Logos, auch mehrfarbig: das Logo
-   farbig anlegen, z. B. Silber `#c9cbd0` und Pink; Beispiel `books/html67`).
+   farbig anlegen, z. B. Silber `#c9cbd0` und Pink; Beispiel `books/html67`). Mit Folie geht zusätzlich `deckel.blind: datei.svg`: eine
+   Fläche blind geprägt (gleiche viewBox wie das Logo), etwa eine Plakette um das Folienlogo.
 7. **Deckelschrift**: jost (geometrisch, klein geschrieben; Standard), grotesk (schmal, kräftig), breit, kunst, antiqua, elegant, plakat,
    rund, futura.
 8. Optional: Vorwort (Text oder Datei), Website (Link hinter dem Logo), Menüpunkte für das Burger-Menü.
