@@ -1,0 +1,55 @@
+# Materialien für tools/blackwell.py: Namen hier sind das, was man in book.yaml schreibt. Farben als "#rrggbb".
+# Eigene Einträge einfach ergänzen. tint färbt das Bezugspapier im 3D (linear, < 1 dunkler, hält kräftige Farben satt im Licht).
+
+formate:            # Breite × Höhe in mm (beschnitten)
+  quadrat: [210, 210]     # Hausformat: großflächig, jede Doppelseite 420 × 210
+  hoch: [200, 250]
+  gross: [240, 300]
+  quer: [297, 210]
+
+bezug:              # Bezugspapier des Hardcovers (Naturpapier, raue Struktur)
+  naturweiss: { farbe: "#ebe5d8", tint: [0.86, 0.85, 0.83] }
+  sand:       { farbe: "#d8c5a2", tint: [0.84, 0.82, 0.78] }
+  kraft:      { farbe: "#a77c4f", tint: [0.84, 0.8, 0.74] }
+  orange:     { farbe: "#f04f23", tint: [0.64, 0.5, 0.3] }
+  rot:        { farbe: "#9e2b25", tint: [0.8, 0.74, 0.7] }
+  bordeaux:   { farbe: "#5e1f2a", tint: [0.86, 0.82, 0.8] }
+  blau:       { farbe: "#22395c", tint: [0.86, 0.86, 0.88] }
+  petrol:     { farbe: "#1f4e54", tint: [0.86, 0.87, 0.86] }
+  gruen:      { farbe: "#3b4a35", tint: [0.86, 0.87, 0.84] }
+  grau:       { farbe: "#8a8984", tint: [0.86, 0.86, 0.85] }
+  anthrazit:  { farbe: "#2e2e2e", tint: [0.9, 0.9, 0.9] }
+  schwarz:    { farbe: "#1a1a1a", tint: [0.92, 0.92, 0.92] }
+
+veredelung:         # Prägung des Logos (und des Rückentitels). blind: ohne Farbe, nur eingeprägt; folie-*: Heißfolie (Pigment)
+  blind:         { farbe: bezug, rough: 0.86, metal: 0.0, spec: [0.04, 0.04, 0.04], depth: 0.45, bulge: 0.06, R: 0.9, fiber: 0.6, tone: 0.45 }   # gepresstes Papier: heller und glatter als ringsum
+  folie-braun:   { farbe: "#3c2216", rough: 0.28, metal: 0.12, spec: [0.22, 0.14, 0.08] }
+  folie-schwarz: { farbe: "#141414", rough: 0.3, metal: 0.1, spec: [0.12, 0.12, 0.12] }
+  folie-weiss:   { farbe: "#f1eee8", rough: 0.38, metal: 0.0, spec: [0.12, 0.12, 0.12] }
+  folie-rot:     { farbe: "#8e1d1d", rough: 0.28, metal: 0.1, spec: [0.24, 0.08, 0.06] }
+  folie-gold:    { farbe: "#b08a3a", rough: 0.22, metal: 0.35, spec: [0.45, 0.33, 0.12] }   # Pigmentgold; echtes Metall braucht hellere Umgebung (Roadmap 4a)
+  folie-silber:  { farbe: "#b8bbbe", rough: 0.22, metal: 0.35, spec: [0.35, 0.36, 0.37] }
+  keine:         null      # Logo gedruckt statt geprägt
+
+innenpapier:        # paper: Korn (grain > 1 feiner), Relief, Wolkigkeit (tone), Papierweiß (white < 1 dunkler), Schrift (ink > 1 kräftiger); dicke in mm je Blatt
+  natur-rau:        { paper: { grain: 1.0, relief: 1.0, tone: 1.0 }, dicke: 0.21 }           # Standard: Volumenpapier, raue Struktur
+  natur-fein:       { paper: { grain: 2.4, relief: 0.45, tone: 0.15, white: 0.92, ink: 1.5 }, dicke: 0.15 }
+  bilderdruck-matt: { paper: { grain: 2.6, relief: 0.25, tone: 0.08 }, dicke: 0.13 }
+
+kapitalband:        # passend = aus dem Bezug abgedunkelt
+  schwarz: "#1c1c1c"
+  weiss: "#efece6"
+  braun: "#5a3626"
+  rot: "#8e1d1d"
+  magenta: "#9c1059"
+  blau: "#22395c"
+
+schriften:         # für die Wortmarke (logo: titel), den Rücken und die Titelseite; alle unter der SIL Open Font License (schriften/*/OFL.txt)
+  grotesk:  { datei: schriften/bricolage/BricolageGrotesque.ttf, gewicht: 800, achsen: '"wdth" 75, "opsz" 96', versal: true, sperrung: -0.01, zeilen: 0.86 }   # Bricolage Grotesque, schmal und kräftig
+  breit:    { datei: schriften/archivo/Archivo.ttf, gewicht: 800, achsen: '"wdth" 125', versal: true, sperrung: 0, zeilen: 0.9 }                              # Archivo Expanded
+  kunst:    { datei: schriften/syne/Syne.ttf, gewicht: 800, versal: true, sperrung: -0.01, zeilen: 0.9 }                                                       # Syne
+  antiqua:  { datei: schriften/fraunces/Fraunces.ttf, gewicht: 600, achsen: '"SOFT" 50, "opsz" 144, "WONK" 1', versal: false, sperrung: -0.02, zeilen: 0.92 } # Fraunces
+  elegant:  { datei: schriften/instrument/InstrumentSerif.ttf, gewicht: 400, versal: false, sperrung: -0.01, zeilen: 0.9 }                                     # Instrument Serif
+  plakat:   { datei: schriften/bigshoulders/BigShouldersDisplay.ttf, gewicht: 900, versal: true, sperrung: 0.01, zeilen: 0.84 }                               # Big Shoulders Display
+  rund:     { datei: schriften/unbounded/Unbounded.ttf, gewicht: 700, versal: true, sperrung: -0.02, zeilen: 0.95 }                                            # Unbounded
+  futura:   { system: '"Futura PT", Futura, "Avenir Next", sans-serif', gewicht: 500, versal: true, sperrung: 0.12, zeilen: 1.0 }                              # Systemschrift (nur macOS sicher)

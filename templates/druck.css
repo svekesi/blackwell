@@ -1,0 +1,67 @@
+/* Druckseiten für tools/blackwell.py: jede .pg ist eine Seite (Format aus book.yaml, @page setzt der Builder). Gestaltung nach den Büchern von
+   Sven Békési: großflächig, Bilder randlos über die Doppelseite, Werke einzeln auf der rechten Seite mit kleiner Unterschrift, viel Weiß.
+   Am Bildschirm (book.html im Browser öffnen) liegen die Seiten als Doppelseiten nebeneinander. */
+:root { --pad: 14mm; --ui: "Futura PT", Futura, "Avenir Next", "Helvetica Neue", Arial, sans-serif; --ink: #111; --mute: #6b6b6b; }
+*, *::before, *::after { box-sizing: border-box; }   /* Padding zählt in die Seite, sonst wird sie länger als das Format und Chrome bricht um */
+html, body { margin: 0; background: #fff; }
+body { font-family: var(--ui); color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pg { position: relative; width: var(--w); height: var(--h); overflow: hidden; break-after: page; page-break-after: always; background: #fff; }
+.pg:last-child { break-after: auto; page-break-after: auto; }
+
+/* Doppelseite: ein Bild über beide Seiten, links die linke, rechts die rechte Hälfte */
+.spread img { position: absolute; top: 0; height: 100%; width: 200%; max-width: none; object-fit: cover; }
+.spread.l img { left: 0; }
+.spread.r img { left: -100%; }
+/* Vollbild und Ausschnitt (Detail): randlos */
+.full img, .detail img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.detail img { transform-origin: var(--fx, 50%) var(--fy, 50%); transform: scale(var(--zoom, 1.6)); }
+/* Werk: das ganze Bild mittig, nie beschnitten, darunter an der Grundlinie die Unterschrift (zum Falz eingerückt) */
+.work { display: flex; align-items: center; justify-content: center; }
+.work img { display: block; max-width: calc(var(--w) * .56); max-height: calc(var(--h) * .56); width: auto; height: auto; box-shadow: none; }
+.cap { position: absolute; bottom: var(--pad); font-size: 8.5pt; line-height: 1.35; color: var(--mute); max-width: 60%; }
+.r .cap { left: calc(var(--pad) + 9mm); }
+.l .cap { right: calc(var(--pad) + 9mm); text-align: right; }
+/* Titelseite: Titel unten links, groß und ruhig */
+.title { display: flex; flex-direction: column; justify-content: flex-end; padding: var(--pad); }
+.title h1 { font-size: 32pt; margin: 0 0 4mm -.03em; max-width: 80%; }
+.title p { font-size: 10pt; color: var(--mute); margin: 0; letter-spacing: .04em; }
+/* Text: eine schmale Spalte oben, Überschrift in Versalien */
+.text { padding: 20mm var(--pad) var(--pad); }
+.text .flow { max-width: min(122mm, 64%); font-size: 10.5pt; line-height: 1.55; }
+.l.text .flow { margin-left: 9mm; }
+.text h1, .text h2 { font-weight: 500; font-size: 10.5pt; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 6mm; }
+.text h2 { margin-top: 8mm; }
+.text p { margin: 0 0 .9em; orphans: 3; widows: 3; }
+.imprint { display: flex; flex-direction: column; justify-content: flex-end; padding: var(--pad); font-size: 7.5pt; line-height: 1.5; color: var(--mute); }
+.imprint b { color: var(--ink); font-weight: 500; }
+/* Seitenzahlen außen unten, auf der Grundlinie der Unterschrift */
+.no { position: absolute; bottom: var(--pad); font-size: 8pt; color: var(--mute); }
+.l .no { left: var(--pad); } .r .no { right: var(--pad); }
+
+/* Umschlag: Vorderseite, Rückseite, Formen (schwarz = Veredelung), Vorsatz, Rücken */
+.cover { background: var(--bezug); display: flex; align-items: center; justify-content: center; }
+.cover.pos-unten { align-items: flex-end; padding-bottom: calc((100% - var(--logo-w, 42%)) / 2); }   /* unten so weit vom Rand wie seitlich (Prozent beziehen sich auf die Breite) */
+.cover.pos-oben { align-items: flex-start; padding-top: calc((100% - var(--logo-w, 42%)) / 2); }
+.cover .logo { display: block; width: var(--logo-w, 42%); height: auto; }
+.cover .ctitle { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; font-weight: 500; font-size: 10pt; letter-spacing: .22em; text-transform: uppercase; }
+.form { background: #fff; }
+.form .logo { filter: brightness(0); }
+.form .ctitle, .form .stitle { color: #000; }
+.endpaper { background: var(--vorsatz); }
+.endpaper img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.spine { background: var(--bezug); display: flex; align-items: center; justify-content: center; }
+.spine.form { background: #fff; }
+.stitle { writing-mode: vertical-rl; font-family: var(--deckel-font, var(--ui)); font-weight: var(--deckel-weight, 600); font-variation-settings: var(--deckel-axes, normal); font-size: calc(var(--w) * .5); line-height: 1; letter-spacing: var(--deckel-track, .04em); text-transform: var(--deckel-case, uppercase); white-space: nowrap; }   /* groß: so breit wie der halbe Rücken, wird geprägt */
+/* Wortmarke aus dem Titel (logo: titel): Zeilen untereinander, auf die Breite gesetzt (das Skript im Umschlag rechnet die Schriftgröße) */
+.wordmark { display: inline-block; text-box: trim-both cap alphabetic;   /* Box = Versalhöhe bis Grundlinie: die Abstände zum Rand stimmen optisch */ font-family: var(--deckel-font, var(--ui)); font-weight: var(--deckel-weight, 800); font-variation-settings: var(--deckel-axes, normal); line-height: var(--deckel-lead, .88); letter-spacing: var(--deckel-track, 0); text-transform: var(--deckel-case, uppercase); white-space: nowrap; color: var(--wortmarke-farbe, #111); }
+.form .wordmark { color: #000; }
+.title h1 { font-family: var(--deckel-font, var(--ui)); font-weight: var(--deckel-weight, 500); font-variation-settings: var(--deckel-axes, normal); text-transform: var(--deckel-case, uppercase); letter-spacing: var(--deckel-track, .01em); line-height: var(--deckel-lead, 1.02); }
+.spine .slogo { display: block; height: calc(var(--w) * .62); width: auto; max-width: none; transform: rotate(90deg); }
+
+@media screen {   /* Ansicht im Browser: Doppelseiten nebeneinander, die erste Seite rechts */
+  html { background: #d9d7d2; }
+  body { display: flex; flex-wrap: wrap; width: calc(2 * var(--w)); margin: 24px auto; row-gap: 18px; background: none; }
+  .pg { flex: none; box-shadow: 0 2px 14px rgba(0, 0, 0, .16); }
+  .pg.first { margin-left: var(--w); }
+}
+@media print { html, body { background: transparent; } }

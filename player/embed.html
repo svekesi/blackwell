@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einbetten – Blackwell</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --ui: "Futura PT", "Avenir Next", "Helvetica Neue", Arial, sans-serif; --fg: #ece9e3; --muted: #9a9894; --line: #3a3a3c; --bg: #1d1d1f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--ui); font-size: 14px; -webkit-font-smoothing: antialiased; display: grid; grid-template-columns: minmax(0, 1fr) 360px; }
+  @media (max-width: 900px) { body { grid-template-columns: 1fr; grid-template-rows: 55vh auto; height: auto; } }
+  #preview { position: relative; background: #111; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #frame { position: relative; width: 100%; height: 100%; transition: aspect-ratio .2s; }
+  #frame.ratio { height: auto; max-height: 100%; }
+  #frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+  aside { border-left: 1px solid var(--line); padding: 26px 24px 32px; overflow: auto; }
+  h1 { font-weight: 500; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 22px; }
+  h2 { font-weight: 500; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 22px 0 10px; }
+  label { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; cursor: pointer; }
+  label small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.3; }
+  label > span.t { flex: 1; }
+  input[type=checkbox] { appearance: none; width: 34px; height: 20px; border-radius: 10px; background: #48484a; position: relative; cursor: pointer; flex: none; transition: background .2s; }
+  input[type=checkbox]::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .2s; }
+  input[type=checkbox]:checked { background: #e8e4dc; }
+  input[type=checkbox]:checked::after { left: 16px; background: #1d1d1f; }
+  select, input[type=number], input[type=text], input[type=url] { background: #2a2a2c; color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 13px; }
+  input[type=number] { width: 72px; }
+  input[type=url] { width: 100%; }
+  input[type=color] { width: 40px; height: 26px; border: 1px solid var(--line); border-radius: 6px; background: none; padding: 0; cursor: pointer; }
+  textarea { width: 100%; height: 150px; margin-top: 10px; background: #111; color: #d6d3cc; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: 12px/1.45 ui-monospace, Menlo, monospace; resize: vertical; }
+  button { margin-top: 10px; width: 100%; padding: 11px; border: 0; border-radius: 8px; background: #e8e4dc; color: #1d1d1f; font: inherit; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; font-size: 12px; cursor: pointer; }
+  button.done { background: #9fd3a0; }
+  .hint { color: var(--muted); font-size: 12px; line-height: 1.45; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<div id="preview"><div id="frame"><iframe id="view" title="Vorschau" allow="fullscreen"></iframe></div></div>
+<aside>
+  <h1>Einbetten</h1>
+  <h2>Anzeigen</h2>
+  <label>Logo oben links <input type="checkbox" data-k="logo" checked></label>
+  <label>Menü oben rechts <input type="checkbox" data-k="menu" checked></label>
+  <label>Pfeile zum Blättern <input type="checkbox" data-k="arrows" checked></label>
+  <label>Zoom <input type="checkbox" data-k="zoom" checked></label>
+  <label>PDF-Download <input type="checkbox" data-k="download" checked></label>
+  <label>Vignette <input type="checkbox" data-k="vignette" checked></label>
+  <h2>Verhalten</h2>
+  <label><span class="t">Kamerafahrt zum Auftakt<small>über Deckel und Rücken</small></span><input type="checkbox" data-k="intro" checked></label>
+  <label><span class="t">Blättert von selbst<small>nach 6 s ohne Eingabe</small></span><input type="checkbox" data-k="autoplay" checked></label>
+  <label><span class="t">Mausrad blättert<small>sonst scrollt die Seite</small></span><input type="checkbox" data-k="wheel"></label>
+  <label>Aufgeschlagen bei Seite <input type="number" id="page" min="0" step="1" placeholder="zu"></label>
+  <label>Hintergrund <span><input type="checkbox" id="bgOn"> <input type="color" id="bg" value="#2a2a2c"></span></label>
+  <h2>Größe</h2>
+  <label>Breite <select id="width"><option value="full">volle Breite, randlos</option><option value="container">Breite des Inhalts</option></select></label>
+  <label>Höhe <select id="height"><option value="screen">ganzer Bildschirm</option><option value="16/9">16 : 9</option><option value="3/2">3 : 2</option><option value="4/3">4 : 3</option><option value="1/1">1 : 1</option></select></label>
+  <h2>Adresse des Buchs</h2>
+  <input type="url" id="base" spellcheck="false">
+  <p class="hint">Wo dieser Ordner im Netz liegt. Eingebettet scrollt das Mausrad die Website und senkrechtes Wischen auch; quer wischen blättert.</p>
+  <h2>Code</h2>
+  <label>Art <select id="kind"><option value="iframe">iframe (überall)</option><option value="book">&lt;book&gt;-Tag (html67)</option></select></label>
+  <textarea id="code" readonly spellcheck="false"></textarea>
+  <button id="copy" type="button">Code kopieren</button>
+</aside>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const base0 = new URL('./', location.href).href;
+  $('base').value = base0;
+  const DEF = { logo: 1, menu: 1, arrows: 1, zoom: 1, download: 1, vignette: 1, autoplay: 1, wheel: 0, intro: 1 };   // intro: Standard aus dem Buch (unten gesetzt)
+  const on = (k) => document.querySelector(`input[data-k=${k}]`)?.checked ?? false;
+  function params() {
+    const q = new URLSearchParams();
+    for (const el of document.querySelectorAll('input[data-k]')) { const v = el.checked ? 1 : 0; if (v !== DEF[el.dataset.k]) q.set(el.dataset.k, String(v)); }
+    const pg = parseInt($('page').value, 10); if (pg > 1) q.set('page', String(pg));
+    if ($('bgOn').checked) q.set('bg', $('bg').value.slice(1));
+    return q.toString();
+  }
+  function bookTag(base) {   // html67: eine Zeile Script, dann das Element; Attribute wie bei <video>
+    const full = $('width').value === 'full', h = $('height').value, a = [`src="${base}"`, `title="${document.title.replace(/^Einbetten – /, '').replace(/"/g, '&quot;')}"`];
+    const no = ['arrows', 'zoom', 'download'].filter((k) => !on(k));
+    if (no.length < 3) a.push('controls'); if (no.length && no.length < 3) a.push(`controlslist="${no.map((k) => 'no' + k).join(' ')}"`);
+    if (on('logo') || on('menu')) a.push('nav'); if (on('intro')) a.push('intro'); if (on('autoplay')) a.push('autoplay'); if (on('wheel')) a.push('wheel');
+    const pg = parseInt($('page').value, 10); if (pg > 1) a.push(`page="${pg}"`);
+    if ($('bgOn').checked) a.push(`background="${$('bg').value}"`);
+    if (full) a.push('full'); if (h !== 'screen') a.push(`ratio="${h}"`); else if (!full) a.push('height="100svh"');
+    return `<script type="module" src="https://cdn.jsdelivr.net/gh/svekesi/blackwell@main/book.js"><\/script>\n<book ${a.join(' ')}></book>`;
+  }
+  function code(src) {
+    const full = $('width').value === 'full', h = $('height').value;
+    const box = [full ? 'width:100vw;margin-left:calc(50% - 50vw)' : 'width:100%', 'position:relative', h === 'screen' ? 'height:100vh;height:100svh' : `aspect-ratio:${h}`].join(';');
+    return `<div style="${box}">\n  <iframe src="${src}" title="${document.title.replace(/^Einbetten – /, '').replace(/"/g, '&quot;')}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="fullscreen" loading="lazy"></iframe>\n</div>`;
+  }
+  let last = '';
+  function update() {
+    const q = params(), base = $('base').value.trim() || base0, src = base + (q ? '?' + q : '');
+    $('code').value = $('kind').value === 'book' ? bookTag(base) : code(src);
+    const h = $('height').value, fr = $('frame');
+    fr.classList.toggle('ratio', h !== 'screen'); fr.style.aspectRatio = h === 'screen' ? '' : h;
+    const local = './index.html' + (q ? '?' + q : '');
+    if (local !== last) { $('view').src = local; last = local; }   // Vorschau mit denselben Einstellungen (lokal, eingebettet)
+  }
+  document.querySelectorAll('input, select').forEach((el) => el.addEventListener('input', update));
+  $('copy').addEventListener('click', async () => { await navigator.clipboard.writeText($('code').value); const b = $('copy'); b.textContent = 'Kopiert'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Code kopieren'; b.classList.remove('done'); }, 1400); });
+  fetch('./pages/manifest.json').then((r) => r.json()).then((m) => { if (m.player?.title) document.title = 'Einbetten – ' + m.player.title; if (!m.player?.pdf) document.querySelector('[data-k=download]').closest('label').remove(); if (!m.player?.menu?.length) document.querySelector('[data-k=menu]').closest('label').remove(); DEF.intro = m.intro ? 1 : 0; document.querySelector('[data-k=intro]').checked = !!m.intro; update(); }).catch(update);
+</script>
+</body>
+</html>

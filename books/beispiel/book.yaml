@@ -1,0 +1,54 @@
+# Buch für Blackwell: ändern, dann ./blackwell bauen books/beispiel
+# Seiten: titel, doppelseite: bild, werk: bild (+ unterschrift, fokus, zoom, detail: false), vollbild: bild, text: datei.md, impressum, leer
+titel: Maria Musterfrau
+untertitel: Werkverzeichnis 2024–2026
+autor: Maria Musterfrau
+format: quadrat
+logo: titel
+deckel:
+  bezug: orange
+  veredelung: folie-braun
+  schrift: grotesk
+  wortmarke: "MARIA\nMUSTER\nFRAU"
+  logo_breite: 0.8
+  logo_position: unten
+  titel_auf_deckel: false
+  ruecken: titel
+  kapitalband: braun
+innen:
+  papier: natur-rau
+  vorsatz: dunkel
+  seitenzahlen: true
+web:
+  home: https://www.html67.org
+  menu:
+  - {name: Blackwell, link: 'https://github.com/svekesi/blackwell'}
+  - {name: html67, link: 'https://www.html67.org'}
+  pdf: true
+  boden: "#2a2a2c"
+  kamerafahrt: true
+  autoplay: true
+seiten:
+- titel
+- doppelseite: bilder/01_Ufer, Öl auf Leinwand, 140 × 210 cm, 2025.jpg
+- text: texte/vorwort.md
+- werk: bilder/02_Figur I, Tusche auf Papier, 70 × 50 cm, 2024.jpg
+  unterschrift: Figur I, Tusche auf Papier, 70 × 50 cm, 2024
+- werk: bilder/03_Figur II, Tusche auf Papier, 70 × 50 cm, 2024.jpg
+  unterschrift: Figur II, Tusche auf Papier, 70 × 50 cm, 2024
+- doppelseite: bilder/04_Stadt, Acryl auf Leinwand, 160 × 240 cm, 2026.jpg
+- werk: bilder/05_Kopf, Pigment auf Leinwand, 100 × 100 cm, 2025.jpg
+  unterschrift: Kopf, Pigment auf Leinwand, 100 × 100 cm, 2025
+- werk: bilder/06_Garten, Öl auf Holz, 60 × 45 cm, 2026.jpg
+  unterschrift: Garten, Öl auf Holz, 60 × 45 cm, 2026
+- doppelseite: bilder/07_Brandung, Öl auf Leinwand, 120 × 180 cm, 2026.jpg
+- werk: bilder/08_Paar, Kohle auf Papier, 60 × 42 cm, 2025.jpg
+  unterschrift: Paar, Kohle auf Papier, 60 × 42 cm, 2025
+- werk: bilder/09_Nacht, Acryl auf Leinwand, 100 × 100 cm, 2026.jpg
+  unterschrift: Nacht, Acryl auf Leinwand, 100 × 100 cm, 2026
+- doppelseite: bilder/10_Feld, Öl auf Leinwand, 150 × 220 cm, 2024.jpg
+- werk: bilder/11_Studie, Tusche auf Papier, 30 × 24 cm, 2026.jpg
+  unterschrift: Studie, Tusche auf Papier, 30 × 24 cm, 2026
+- werk: bilder/12_Fenster, Pigment auf Leinwand, 140 × 110 cm, 2025.jpg
+  unterschrift: Fenster, Pigment auf Leinwand, 140 × 110 cm, 2025
+- impressum

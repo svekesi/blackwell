@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackwell – Bücher als 3D-Objekt</title>
+<meta name="description" content="Blackwell: gedruckte Bücher als blätterbares 3D-Objekt im Netz. Ein &lt;book&gt;-Tag, eine .book-Datei, Prägung und Heißfolie. By html67.">
+<style>
+  body { margin: 0; font: 17px/1.6 "Avenir Next", "Helvetica Neue", system-ui, sans-serif; color: #161616; background: #f4f2ee; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 24px 96px; }
+  h1 { font-weight: 600; font-size: 14px; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 6px; }
+  .by { color: #6b6b6b; font-size: 14px; margin: 0 0 28px; }
+  h2 { font-weight: 600; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; margin: 44px 0 12px; }
+  p { margin: 0 0 1em; }
+  a { color: inherit; }
+  code, pre { font: 13.5px/1.5 ui-monospace, Menlo, monospace; }
+  code { background: #e8e5df; padding: 2px 5px; border-radius: 4px; }
+  pre { background: #1d1d1f; color: #e8e4dc; padding: 16px 18px; border-radius: 10px; overflow: auto; }
+  pre code { background: none; padding: 0; }
+  book, wl-book { margin-block: 36px 52px; }
+</style>
+<script type="module" src="./book.js"></script>
+</head>
+<body>
+<main>
+  <h1>Blackwell</h1>
+  <p class="by">3D-Buch-Framework · by <a href="https://www.html67.org">html67</a> · <a href="https://github.com/svekesi/blackwell">GitHub</a></p>
+  <p>Ein gedrucktes Buch als Objekt im Browser: Hardcover mit rauem Bezugspapier, geprägter Schrift in Heißfolie, Kapitalband, Seiten, die sich wie von Hand blättern. Eine Zeile Script, dann ein Tag.</p>
+
+  <book id="b" src="demo/beispiel.book" title="Maria Musterfrau – Werkverzeichnis" controls nav intro autoplay full>
+    <img src="demo/beispiel.jpg" alt="Deckel des Beispielbuchs">
+  </book>
+
+  <h2>Einbetten</h2>
+<pre><code>&lt;script type="module" src="https://cdn.jsdelivr.net/gh/svekesi/blackwell@main/book.js"&gt;&lt;/script&gt;
+
+&lt;book src="katalog.book" title="Katalog 2026" controls nav intro autoplay full&gt;&lt;/book&gt;</code></pre>
+  <p><code>full</code> zieht das Buch randlos über die ganze Fensterbreite; Logo und Menü aus der Buchdatei schweben weiß oben links und rechts. Das Mausrad scrollt die Seite weiter, quer wischen oder klicken blättert. <code>&lt;book&gt;</code> folgt den Konventionen von <a href="https://www.html67.org">html67</a> (dort der bare Name zu <code>&lt;wl-book&gt;</code>).</p>
+
+  <h2>Ein Buch anlegen</h2>
+<pre><code>git clone https://github.com/svekesi/blackwell &amp;&amp; cd blackwell &amp;&amp; ./setup.sh
+./blackwell neu katalog --titel "Katalog 2026" --bilder ~/Bilder/katalog --bezug orange --veredelung folie-braun
+./blackwell bauen books/katalog      # → books/katalog/out/katalog-2026.book + PDF
+./blackwell zeigen books/katalog</code></pre>
+  <p>Oder geführt im Chat: den Ordner in Claude Code öffnen und „neues Buch“ schreiben. Alles Weitere steht im <a href="https://github.com/svekesi/blackwell#readme">README</a>.</p>
+</main>
+<script>
+  const q = new URLSearchParams(location.search).get('book');   // ?book=/books/x/out/x.book: ein eigenes Buch in dieser Seite ansehen
+  if (q) document.getElementById('b').setAttribute('src', q);
+</script>
+</body>
+</html>

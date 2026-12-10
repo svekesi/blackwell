@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Blackwell: ./blackwell neu | bauen | zeigen | einbetten  (Hilfe: ./blackwell -h)
+cd "$(dirname "$0")"
+PY=.venv/bin/python; [ -x "$PY" ] || PY=python3
+exec "$PY" -I tools/blackwell.py "$@"

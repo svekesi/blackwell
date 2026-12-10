@@ -1,0 +1,11 @@
+Blackwell
+Copyright © 2026 Sven Békési. Alle Rechte vorbehalten.
+
+Urheber von Blackwell (Player, Exporter, Builder, Vorlagen, Dokumentation) ist Sven Békési.
+Eine offene Lizenz für die Nutzung durch Dritte ist noch nicht festgelegt; bis dahin
+bitte vor einer Nutzung über das Ansehen und Ausprobieren hinaus anfragen.
+
+Enthaltene Werke Dritter mit eigenen Lizenzen:
+- three.js (player/vendor/three), MIT License, siehe player/vendor/three/LICENSE
+- Schriften in schriften/*, SIL Open Font License 1.1, siehe die jeweilige OFL.txt
+  (Bricolage Grotesque, Archivo, Syne, Fraunces, Instrument Serif, Big Shoulders Display, Unbounded)

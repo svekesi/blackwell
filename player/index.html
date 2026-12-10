@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blackwell</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Randlos: das Buch füllt die ganze Fläche (auch eingebettet), Logo und Menü schweben weiß darüber */
+  :root { --ui: "Futura PT", "Avenir Next", "Helvetica Neue", Arial, sans-serif; --fg: #f2f0ec; --muted: rgba(242, 240, 236, .62); --shadow: drop-shadow(0 1px 10px rgba(0, 0, 0, .35)); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg, #2a2a2c); color: var(--fg); overflow: hidden; font-family: var(--ui); -webkit-font-smoothing: antialiased; }
+  #app { position: fixed; inset: 0; }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; touch-action: none; outline: none; }
+  #vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(95% 85% at 50% 45%, rgba(16, 16, 16, 0) 50%, rgba(16, 16, 16, .5) 100%); }
+  .float { position: fixed; z-index: 5; filter: var(--shadow); }
+  /* oben links: Logo weiß (jede Farbe des Logos wird zur weißen Silhouette) oder der Name als Text */
+  #home { left: max(22px, env(safe-area-inset-left)); top: max(20px, env(safe-area-inset-top)); display: block; color: var(--fg); text-decoration: none; opacity: .94; }
+  #home:hover { opacity: 1; }
+  #home img { display: block; height: 30px; width: auto; max-width: 42vw; filter: brightness(0) invert(1); }
+  #home span { display: block; font-weight: 500; font-size: 14px; letter-spacing: .16em; text-transform: uppercase; line-height: 30px; }
+  /* oben rechts: Burger, weiß; öffnet das Menü über dem Buch */
+  #burger { right: max(16px, env(safe-area-inset-right)); top: max(14px, env(safe-area-inset-top)); width: 46px; height: 42px; padding: 0; border: 0; background: none; cursor: pointer; opacity: .94; }
+  #burger:hover { opacity: 1; }
+  #burger i { position: absolute; left: 11px; right: 11px; height: 1.6px; background: var(--fg); border-radius: 1px; transition: transform .35s ease, opacity .2s ease, top .35s ease; }
+  #burger i:nth-child(1) { top: 14px; } #burger i:nth-child(2) { top: 20.2px; } #burger i:nth-child(3) { top: 26.4px; }
+  html.menu-open #burger i:nth-child(1) { top: 20.2px; transform: rotate(45deg); }
+  html.menu-open #burger i:nth-child(2) { opacity: 0; }
+  html.menu-open #burger i:nth-child(3) { top: 20.2px; transform: rotate(-45deg); }
+  #menu { position: fixed; inset: 0; z-index: 4; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 0 max(28px, 8vw); background: rgba(18, 18, 18, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility .35s; }
+  html.menu-open #menu { opacity: 1; visibility: visible; }
+  #menu a { color: var(--fg); text-decoration: none; font-weight: 400; font-size: clamp(26px, 4.2vw, 54px); letter-spacing: .04em; line-height: 1.25; text-transform: uppercase; width: fit-content; }
+  #menu a:hover { opacity: .7; }
+  html.no-logo #home, html.no-menu #burger, html.no-menu #menu, html.no-arrows #nav, html.no-zoom #zoomin, html.no-zoom #zoomout, html.no-download #download, html.no-embed #embedcode, html.no-vignette #vignette { display: none !important; }
+  /* unten: Blättern (mittig) und Werkzeuge (rechts), dezent */
+  .ui { position: fixed; font-weight: 500; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; z-index: 3; }
+  #nav { left: 50%; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; gap: 22px; filter: var(--shadow); }
+  #nav button { appearance: none; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 300; font-size: 30px; line-height: 1; padding: 6px 12px; cursor: pointer; }
+  #nav button:hover:not(:disabled) { color: var(--fg); }
+  #nav button:disabled { opacity: .25; cursor: default; }
+  #status { left: 50%; transform: translateX(-50%); bottom: 58px; color: var(--muted); }
+  #tools { right: max(18px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 2px; filter: var(--shadow); }
+  #tools button, #tools a { appearance: none; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 300; font-size: 26px; line-height: 1; padding: 6px 9px; cursor: pointer; text-decoration: none; }
+  #tools button:hover, #tools a:hover { color: var(--fg); }
+  #tools a svg { display: block; width: 20px; height: 24px; }
+  #tools #embedcode svg { width: 24px; }
+  #download[hidden] { display: none; }
+  @media (max-width: 600px) { #home img { height: 24px; } #home span { font-size: 12px; line-height: 24px; } #nav button { font-size: 26px; } }
+  /* Vorschaubild: genau der erste gerenderte Anblick (tools/blackwell.py rendert es), Querformat füllt die Höhe, Hochformat die Breite */
+  #poster { position: fixed; left: 50%; top: 0; width: auto; height: 100vh; height: 100dvh; transform: translateX(-50%); transition: opacity .6s ease; pointer-events: none; }
+  @media (max-aspect-ratio: 93/100) { #poster { left: 0; top: 50%; width: 100vw; height: auto; transform: translateY(-50%); } }
+  #poster.flat { left: 50%; top: 50%; width: min(70vw, 62vh); height: auto; transform: translate(-50%, -50%); box-shadow: 0 30px 60px rgba(0, 0, 0, .45); }
+  #poster.gone { opacity: 0; }
+  html.rot #app { inset: auto; top: 0; left: 0; width: var(--app-w); height: var(--app-h); transform-origin: 0 0; transform: rotate(90deg) translateY(-100%); }
+</style>
+<link rel="modulepreload" href="./vendor/three/three.module.js">
+<link rel="modulepreload" href="./vendor/three/three.core.js">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+<script>
+  // Einstellungen aus der URL (der Embed-Generator embed.html schreibt sie): logo, menu, arrows, zoom, download, embed, vignette = 0 blendet aus;
+  // nav=0 = logo=0&menu=0; bg=rrggbb Hintergrund; autoplay=0, wheel=1, page=N, intro=0|1 (Kamerafahrt) wertet app.js aus
+  (() => {
+    const q = new URLSearchParams(location.search), h = document.documentElement;
+    for (const k of ['logo', 'menu', 'arrows', 'zoom', 'download', 'embed', 'vignette']) if (q.get(k) === '0') h.classList.add('no-' + k);
+    if (q.get('nav') === '0') h.classList.add('no-logo', 'no-menu');
+    if (window.self !== window.top) h.classList.add('no-embed');   // eingebettet kein Embed-Knopf
+    const bg = (q.get('bg') || '').replace(/[^0-9a-f]/gi, '');
+    if (bg.length === 6) h.style.setProperty('--bg', '#' + bg);
+  })();
+</script>
+</head>
+<body>
+<div id="app">
+<div id="stage"></div>
+<picture><source id="poster-p" media="(max-aspect-ratio: 93/100)"><img id="poster" alt="" aria-hidden="true"></picture>
+<script>   // Ordner: Vorschaubild sofort; .book-Datei (?src=…): player.js setzt es, sobald das Inhaltsverzeichnis gelesen ist
+  if (!new URLSearchParams(location.search).get('src')) {
+    const img = document.getElementById('poster');
+    img.onerror = () => { img.onerror = null; document.getElementById('poster-p').remove(); img.className = 'flat'; img.src = './pages/poster.jpg'; };
+    document.getElementById('poster-p').srcset = './pages/poster-p.jpg'; img.src = './pages/poster-l.jpg';
+  }
+</script>
+<div id="vignette"></div>
+<a id="home" class="float" href="#" target="_top" aria-label="Start"></a>
+<button id="burger" class="float" type="button" aria-label="Menü" aria-expanded="false" hidden><i></i><i></i><i></i></button>
+<nav id="menu" aria-label="Menü"></nav>
+<p id="status" class="ui">Laden …</p>
+<nav id="nav" class="ui" aria-label="Seiten">
+  <button id="prev" type="button" aria-label="Zurückblättern">←</button>
+  <button id="next" type="button" aria-label="Weiterblättern">→</button>
+</nav>
+<div id="tools" class="ui">
+  <button id="zoomout" type="button" aria-label="Kleiner">−</button>
+  <button id="zoomin" type="button" aria-label="Größer">+</button>
+  <a id="embedcode" href="./embed.html" target="_blank" aria-label="Einbetten" title="Einbetten (Code erzeugen)"><svg viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l-6 6 6 6M18 6l6 6-6 6M15 3l-4 18"/></svg></a>
+  <a id="download" href="#" download aria-label="PDF herunterladen" title="PDF herunterladen" hidden><svg viewBox="0 0 22 26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2v17M4 12l7 7 7-7M3 24h16"/></svg></a>
+</div>
+</div>
+<script type="module" src="./player.js"></script>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
