@@ -1,0 +1,42 @@
+# Demo-Buch: html67 (schwarzes Querformat, Logo in Silber und Pink geprägt, pinkes Vorsatz). Bauen: ./blackwell bauen books/html67
+titel: html67
+untertitel: A new AI, app ’n web standard
+autor: The Wilhelm Project
+format: [297, 167]             # quer, 16:9 wie die Folien
+logo: logo.svg
+deckel:
+  bezug: schwarz               # raues schwarzes Bezugspapier
+  veredelung: folie-druck      # Folie in den Farben des Logos: Silber und Pink
+  schrift: jost
+  logo_breite: 0.62
+  logo_position: mitte
+  ruecken: logo
+  kapitalband: "#fc10b4"
+innen:
+  papier: bilderdruck-matt
+  vorsatz: "#fc10b4"           # pinke Seiten vorn und hinten
+  seitenzahlen: false
+web:
+  home: https://www.html67.org
+  menu:
+  - {name: html67, link: 'https://www.html67.org'}
+  - {name: Blackwell, link: 'https://github.com/svekesi/blackwell'}
+  pdf: true
+  boden: "#1b1b1d"
+  kamerafahrt: true
+  autoplay: true
+seiten:
+- titel
+- vollbild: folien/02.jpg
+- vollbild: folien/03.jpg
+- vollbild: folien/04.jpg
+- vollbild: folien/05.jpg
+- vollbild: folien/06.jpg
+- vollbild: folien/07.jpg
+- vollbild: folien/08.jpg
+- vollbild: folien/09.jpg
+- vollbild: folien/10.jpg
+- vollbild: folien/13.jpg
+- vollbild: folien/14.jpg
+- vollbild: folien/15.jpg
+- impressum

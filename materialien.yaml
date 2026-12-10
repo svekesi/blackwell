@@ -27,6 +27,7 @@ bezug:              # Deckel: Bezugspapier (Naturpapier, raue Struktur) oder bed
 veredelung:         # Prägung des Logos (und des Rückentitels). blind: ohne Farbe, nur eingeprägt; folie-*: Heißfolie (Pigment)
   weiss-gepraegt: { art: wortmarke, farbe: "#ffffff" }   # Hausstil: weiß gedruckt, eingeprägt, die Schrift satiniert glänzend (auf dunklem Deckel)
   blind:         { farbe: bezug, rough: 0.86, metal: 0.0, spec: [0.04, 0.04, 0.04], depth: 0.45, bulge: 0.06, R: 0.9, fiber: 0.6, tone: 0.45 }   # gepresstes Papier: heller und glatter als ringsum
+  folie-druck:   { farbe: druck, rough: 0.2, metal: 0.55, env: 0.7, tone: 0.1 }   # Folie in den Farben des Logos, mehrfarbig (z. B. Silber und Pink): das Logo farbig anlegen
   folie-braun:   { farbe: "#3c2216", rough: 0.28, metal: 0.12, spec: [0.22, 0.14, 0.08] }
   folie-schwarz: { farbe: "#141414", rough: 0.3, metal: 0.1, spec: [0.12, 0.12, 0.12] }
   folie-weiss:   { farbe: "#f1eee8", rough: 0.38, metal: 0.0, spec: [0.12, 0.12, 0.12] }

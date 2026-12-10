@@ -60,6 +60,7 @@ ap.add_argument('--finish-mask', help='Form der Veredelung auf dem Vorderdeckel:
 ap.add_argument('--finish-mask-spine', help='dasselbe für den Rücken, Format wie --spine')
 ap.add_argument('--finish-layer', help='Ebene (OCG) in den PDFs von --front und --spine, die die Veredelung trägt (z. B. Foil): Maske = mit minus ohne Ebene')
 ap.add_argument('--foil-color', help='Folienfarbe, z. B. "#3c2216" (Standard: braune Pigmentfolie)')
+ap.add_argument('--foil-print', action='store_true', help='Folie in den Farben des gedruckten Deckels (mehrfarbig); die Maske sagt nur, wo')
 ap.add_argument('--foil-rough', type=float, help='Rauheit der Folie, 0,1 glänzend … 0,6 matt (Standard 0,28)')
 ap.add_argument('--foil-metal', type=float, help='Metallanteil der Folie (Standard 0,12)')
 ap.add_argument('--light', choices=['raking', 'steep'], help='Hauptlicht: Streiflicht (ca. 25°) oder steil (ca. 55°, Standard mit --jacket)')
@@ -257,7 +258,7 @@ front = render(front_page, 2048)
 save(front, '001.jpg', 86, small=False)
 save(front.resize((1280, round(1280 * front.height / front.width)), Image.LANCZOS), '001s.jpg', small=False)
 poster = front
-if 'front' in finish_mask and a.finish == 'foil':   # Platzhalter (flaches Deckelbild): die Veredelung in ihrer Farbe einsetzen (Blindprägung: etwas dunkler als das Papier)
+if 'front' in finish_mask and a.finish == 'foil' and not a.foil_print:   # Platzhalter (flaches Deckelbild): die Veredelung in ihrer Farbe einsetzen (Blindprägung: etwas dunkler als das Papier)
     fm = 1 - np.asarray(Image.open(os.path.join(pages_dir, 'finish-front.png')).resize(front.size), np.float32)[..., None] / 255
     fc = np.array([int((a.foil_color or '#3c2216')[k:k + 2], 16) for k in (1, 3, 5)], np.float32)
     if np.abs(fc - np.median(np.asarray(front.convert('RGB').resize((32, 32)), np.float32).reshape(-1, 3), axis=0)).sum() < 60: fc = fc * 0.78
@@ -433,6 +434,7 @@ if a.groove_mm: extra['groove'] = a.groove_mm
 if a.headband: extra['headband'] = a.headband
 if finish_mask: extra['finishMask'] = finish_mask
 foil = {k: v for k, v in (('color', a.foil_color), ('rough', a.foil_rough), ('metal', a.foil_metal)) if v is not None}
+if a.foil_print: foil['fromPrint'] = True
 if foil: extra['foil'] = foil
 if a.light: extra['light'] = a.light
 if a.case and not a.jacket: extra['case'] = True

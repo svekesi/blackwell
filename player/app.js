@@ -58,7 +58,7 @@ const PAPER_SCALE = 1.6;        // Volumenpapier: Blätter 1,6-mal so dick wie a
 // Schutzumschlag (manifest.jacket): Naturpapier mit grober Struktur (dieselben Fasern wie innen, kräftiger), wolkig, stumpf;
 // Folie (finish 'foil'): matte braune Heißfolie, seidiger Glanz, die Schrift in Folienfarbe statt der gedruckten
 const COVER_PAPER = { tile: 18, amt: 1.75, tone: 0.55, tint: [0.64, 0.5, 0.3], spec: 0.1 };   // manifest.coverPaper überschreibt einzelne Werte   // Färbung dunkler: beleuchtet bleibt das Orange unter dem Knie des Tone-Mappings (sonst bleicht es zu Rosa aus)   // Kachel in mm, Relief, Wolkigkeit, Färbung (linear: satteres Orange)
-const FOIL = { color: 0x3c2216, rough: 0.28, metal: 0.12, spec: [0.22, 0.14, 0.08], env: 0.3, R: 2.2, depth: 0.3, bulge: 0.26, fiber: 0.85, tone: 0.25 };   // fiber: so viel Papierstruktur verschwindet unter der Veredelung (Blindprägung: wenig); tone: Wolkigkeit darin   // manifest.foil überschreibt einzelne Werte (color als '#rrggbb')
+const FOIL = { color: 0x3c2216, rough: 0.28, metal: 0.12, spec: [0.22, 0.14, 0.08], env: 0.3, R: 2.2, depth: 0.3, bulge: 0.26, fiber: 0.85, tone: 0.25, fromPrint: false };   // fiber: so viel Papierstruktur verschwindet unter der Veredelung (Blindprägung: wenig); tone: Wolkigkeit darin   // manifest.foil überschreibt einzelne Werte (color als '#rrggbb')
 const LOOK_DEFAULTS = { foil: { ...FOIL, spec: [...FOIL.spec] }, coverPaper: { ...COVER_PAPER, tint: [...COVER_PAPER.tint] } };   // Folienfarbe (sRGB), Rauheit (seidiger Glanz), Kissen: Schulter-Radius, Prägetiefe, Wölbung (mm)
 const FOIL_METAL = 0.5;
 const FALZ = { depth: 0.55, width: 1.3 };
@@ -348,6 +348,7 @@ function withCoverPaper(mat, boardMm, foil = false) {
     sh.fragmentShader = 'uniform sampler2D cpNormal;\nuniform sampler2D cpTone;\nuniform vec2 cpRep;\nuniform vec3 cpTint;\nuniform vec3 cpFoil;\nuniform vec3 cpFoilSpec;\n' + sh.fragmentShader
       .replace('#include <map_fragment>', `#include <map_fragment>
 	float foilM = 0.0;
+	vec3 printC = diffuseColor.rgb;   // die gedruckte Farbe an dieser Stelle (foil.fromPrint: die Folie nimmt sie an, z. B. Silber und Pink in einem Logo)
 	#if defined( USE_METALNESSMAP ) && ${foil ? 1 : 0}
 	foilM = clamp( texture2D( metalnessMap, vMetalnessMapUv ).b / ${FOIL_METAL.toFixed(3)}, 0.0, 1.0 );
 	#endif
@@ -355,7 +356,7 @@ function withCoverPaper(mat, boardMm, foil = false) {
 	vec2 cpUv = vMapUv * cpRep;
 	float cpT = 0.6 * texture2D( cpTone, cpUv ).r + 0.4 * texture2D( cpTone, mat2( 0.254, -0.191, 0.191, 0.254 ) * cpUv + vec2( 0.53, 0.19 ) ).r;   // zwei Lagen, gedreht und in zwei Maßstäben: keine Kachelwiederholung
 	diffuseColor.rgb *= mix( vec3( 1.0 ), cpTint * mix( 1.0, cpT, ${COVER_PAPER.tone.toFixed(3)} ), 1.0 - foilM );
-	diffuseColor.rgb = mix( diffuseColor.rgb, cpFoil * mix( 1.0, texture2D( cpTone, cpUv ).r, ${FOIL.tone.toFixed(3)} ), foilM );
+	diffuseColor.rgb = mix( diffuseColor.rgb, ${FOIL.fromPrint ? 'printC' : 'cpFoil'} * mix( 1.0, texture2D( cpTone, cpUv ).r, ${FOIL.tone.toFixed(3)} ), foilM );
 	#endif
 	#if defined( USE_AOMAP ) && ${foil ? 1 : 0}
 	diffuseColor.rgb *= texture2D( aoMap, vAoMapUv ).r;   // Kontur der Prägung und Falz auch im direkten Licht
@@ -365,8 +366,9 @@ function withCoverPaper(mat, boardMm, foil = false) {
       .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
 	metalnessFactor = mix( metalnessFactor, ${FOIL.metal.toFixed(3)}, foilM );`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
-	material.specularColor = mix( material.specularColor, cpFoilSpec, foilM );   // Folie: Glanz in Braungold, der auf der Wölbung wandert
-	material.specularColorBlended = mix( material.specularColorBlended, cpFoilSpec, foilM );
+	vec3 foilSpecC = ${FOIL.fromPrint ? '( printC * 0.62 + 0.07 )' : 'cpFoilSpec'};   // Glanz in der Folienfarbe, er wandert auf der Wölbung
+	material.specularColor = mix( material.specularColor, foilSpecC, foilM );
+	material.specularColorBlended = mix( material.specularColorBlended, foilSpecC, foilM );
 	material.specularF90 = mix( material.specularF90, 1.0, foilM );`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
 	reflectedLight.indirectSpecular *= mix( 1.0, ${FOIL.env.toFixed(3)}, foilM );   // Folie: die große Deckenfläche spiegelt sich kaum (bleibt dunkel), der Glanz kommt als Lichtkante auf der Wölbung`)
@@ -375,7 +377,7 @@ function withCoverPaper(mat, boardMm, foil = false) {
 	{ vec3 dN = texture2D( cpNormal, cpUv ).xyz * 2.0 - 1.0; normal = normalize( normal + tbn * vec3( dN.xy * ${COVER_PAPER.amt.toFixed(3)} * ( 1.0 - ${FOIL.fiber.toFixed(3)} * foilM ), 0.0 ) ); }
 	#endif`);
   };
-  mat.customProgramCacheKey = () => `cover-paper-${foil ? 1 : 0}`;
+  mat.customProgramCacheKey = () => `cover-paper-${foil ? 1 : 0}-${FOIL.fromPrint ? 1 : 0}`;
   return mat;
 }
 

@@ -400,8 +400,9 @@ def cmd_build(a):
     ve = MAT['veredelung'][ver]
     wm = bool(ve) and ve.get('art') == 'wortmarke'            # weiß gedruckt und eingeprägt (Hausstil)
     karton = (b['_bezugE'] or {}).get('art') == 'karton'      # bedruckter Karton statt Bezugspapier
-    ink = ve['farbe'] if wm else dk.get('druckfarbe', '#111111')
-    tone = 'hell' if sum(hexrgb(ink)) > 384 else 'dunkel'
+    fp = bool(ve) and ve.get('farbe') == 'druck'                # Folie in den Farben des gedruckten Logos (mehrfarbig)
+    ink = ve['farbe'] if wm else dk.get('druckfarbe', '#c9cbd0' if fp else '#111111')
+    tone = '' if fp or dk.get('logo_farbe') == 'original' else 'hell' if sum(hexrgb(ink)) > 384 else 'dunkel'   # Logo-Datei: weiß, schwarz oder in ihren eigenen Farben
     leaves = n_inner / 2 + (0 if ep else 2)   # ohne Bild-Vorsatz: fliegendes Vorsatzblatt vorn und hinten
     spine = round(max(float(b['innen'].get('mindestdicke', 10)), leaves * b['_papier']['dicke']) + 2 * 2.5 + 1.0, 1)   # Buchblock mindestens 10 mm (innen.mindestdicke): ein Buch soll nach Buch aussehen, auch mit wenigen Seiten
     lf = logo_files(b, out)
@@ -411,7 +412,7 @@ def cmd_build(a):
     pos = {'mitte': '', 'unten': ' pos-unten', 'oben': ' pos-oben'}.get(dk.get('logo_position', 'mitte'), '')
     title = esc(b.get('titel', ''))
     ctitle = f'<p class="ctitle">{title}</p>' if dk.get('titel_auf_deckel') else ''
-    printed = ver == 'keine' or wm   # gedruckt: ohne Veredelung, oder weiß gedruckt und darüber geprägt
+    printed = ver == 'keine' or wm or fp   # gedruckt: ohne Veredelung; weiß gedruckt und darüber geprägt; oder als Farbvorlage der Folie
     front = f'<section class="pg cover{pos}">{mark + ctitle if printed else ""}</section>'
     back = f'<section class="pg cover"></section>'
     form = f'<section class="pg cover form{pos}">{mark}{ctitle}</section>'
@@ -458,7 +459,7 @@ def cmd_build(a):
     if wm:
         cmd += ['--finish', 'wordmark', '--finish-mask', f'{out / "druck" / "umschlag.pdf"}:3']   # eingeprägt, die Schrift satiniert
     elif ver != 'keine':
-        cmd += ['--finish', 'foil', '--finish-mask', f'{out / "druck" / "umschlag.pdf"}:3', '--foil-color', foil_color]
+        cmd += ['--finish', 'foil', '--finish-mask', f'{out / "druck" / "umschlag.pdf"}:3'] + (['--foil-print'] if fp else ['--foil-color', foil_color])
         if rk != 'leer': cmd += ['--finish-mask-spine', f'{out / "druck" / "ruecken.pdf"}:2']
     if not lf:   # Wortmarke: aus der Form (Umschlag Seite 3) als PNG mit Transparenz, fürs weiße Logo oben links
         pg = pymupdf.open(out / 'druck' / 'umschlag.pdf')[2]
@@ -483,7 +484,7 @@ def cmd_build(a):
     # Prägung/Folie als Hauslook im Manifest (Farbe, Glanz, Relief)
     mf = out / 'player' / 'pages' / 'manifest.json'; m = json.load(open(mf))
     if ve and not wm:
-        m['foil'] = {k: v for k, v in ve.items() if k != 'farbe'} | {'color': foil_color}
+        m['foil'] = {k: v for k, v in ve.items() if k != 'farbe'} | ({'fromPrint': True} if fp else {'color': foil_color})
     if ver == 'blind': m['light'] = 'raking'   # Blindprägung lebt vom Streiflicht
     json.dump(m, open(mf, 'w'))
     if not a.schnell:
