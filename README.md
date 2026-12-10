@@ -21,7 +21,7 @@ Benannt nach Elizabeth Blackwell (1707–1758), die für *A Curious Herbal* 500 
 ```bash
 git clone https://github.com/svekesi/blackwell && cd blackwell
 ./setup.sh                                  # Python-Umgebung; braucht Python 3.10+ und Google Chrome
-./blackwell bauen books/beispiel            # baut das Beispiel
+./blackwell bauen books/beispiel            # baut das Beispiel im Hausstil (books/html67: die Live-Demo, schwarz mit Silber-Pink-Folie)
 ./blackwell zeigen books/beispiel           # http://127.0.0.1:4410/…
 ```
 
@@ -56,6 +56,7 @@ deckel:
                              # Bezugspapier (rau): naturweiss sand kraft orange rot bordeaux blau petrol gruen grau anthrazit schwarz · "#rrggbb"
   veredelung: weiss-gepraegt # weiss-gepraegt (weiß gedruckt, eingeprägt, satiniert) · keine
                              # nur auf Bezugspapier: blind · folie-braun -schwarz -weiss -rot -gold -silber
+                             # folie-druck: Folie in den Farben des Logos, auch mehrfarbig (Logo farbig anlegen)
   schrift: jost              # jost (geometrisch, klein) · grotesk breit kunst antiqua elegant plakat rund futura
   wortmarke: "maria\nmusterfrau"
   logo_breite: 0.68          # Anteil der Seitenbreite
@@ -139,7 +140,7 @@ player/              der Player (three.js, ohne Build): app.js, book-source.js (
 tools/blackwell.py   neu · bauen · zeigen · einbetten        tools/export.py   PDFs → Seiten, Formen, Schnitt, Manifest
 tools/golden.mjs     Vergleichsbilder (vor/nach einem Umbau am Player)
 templates/druck.css  Druckseiten (Styleguide)                 materialien.yaml  Formate, Bezüge, Folien, Papiere, Schriften
-schriften/           Deckelschriften (SIL Open Font License)  books/beispiel/   Beispielbuch
+schriften/           Deckelschriften (SIL Open Font License)  books/beispiel/   Beispielbuch · books/html67/ Demo
 ```
 
 ## Urheber
