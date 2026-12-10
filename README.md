@@ -11,7 +11,7 @@ PDF und eine einzige `.book`-Datei, die jede Website mit einem Tag zeigt:
 <book src="katalog.book" title="Katalog 2026" controls nav intro autoplay full></book>
 ```
 
-**Live ansehen:** <https://svekesi.github.io/blackwell/>
+**Live ansehen:** <https://svenbekesi.de/x/blackwell/> (Spiegel: <https://svekesi.github.io/blackwell/>)
 
 Benannt nach Elizabeth Blackwell (1707–1758), die für *A Curious Herbal* 500 Tafeln selbst zeichnete, stach und kolorierte.
 
