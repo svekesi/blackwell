@@ -43,7 +43,9 @@ ap.add_argument('--squares-mm', type=float, default=0.2, help='Kante: so weit st
 ap.add_argument('--paper-grain', type=float, default=1); ap.add_argument('--paper-relief', type=float, default=1); ap.add_argument('--paper-tone', type=float, default=1)
 ap.add_argument('--paper-white', type=float, default=1, help='< 1: Papier im 3D-Buch etwas dunkler'); ap.add_argument('--paper-ink', type=float, default=1, help='> 1: Schrift kräftiger (Gamma auf dem Papier)')
 ap.add_argument('--jacket', action='store_true', help='Schutzumschlag: Papierstruktur außen, Umschlagfarbe an der Vorderkante')
-ap.add_argument('--front-flap'); ap.add_argument('--back-flap'); ap.add_argument('--endpaper')
+ap.add_argument('--front-flap'); ap.add_argument('--back-flap'); ap.add_argument('--endpaper'); ap.add_argument('--endpaper-back', help='Vorsatz hinten (sonst wie vorn)')
+ap.add_argument('--case', action='store_true', help='Hardcover mit bedruckten Karton-Deckeln (ohne Bezugspapier): runde Kanten, Rückenbrett, Falz')
+ap.add_argument('--cover-color', help='Farbe des Kartons an Kanten und Rücken, z. B. "#1c1c1c"')
 ap.add_argument('--covers-only', action='store_true', help='nur Deckel, Vorsatz und Rücken neu (Innenteil bleibt)')
 ap.add_argument('--cover-mm', type=float, default=2.5)
 ap.add_argument('--flyleaf', action='store_true'); ap.add_argument('--px', type=int, default=1280)
@@ -275,7 +277,7 @@ def inside(flap_spec, flap_left):
     ti = round(PXMM * a.turn_in_mm)
     pw, ph = (BW - ti, BH - 2 * ti) if a.turn_in_mm else (BW, BH)
     if a.endpaper:
-        pd = endpaper(pw, ph)
+        pd = endpaper(pw, ph, back=not flap_left)
     else:
         pd = Image.new('RGB', (pw, ph), (255, 255, 255))
     base = Image.new('RGB', (BW, BH), tuple(int(jacket_rgb[k]) for k in range(3)) if a.turn_in_mm else (255, 255, 255))
@@ -311,8 +313,8 @@ def inside(flap_spec, flap_left):
     return out
 
 
-def endpaper(w, h):   # Vorsatzpapier in w × h px (mit --endpaper-dim abgedunkelt)
-    img = render(page_ref(a.endpaper), w).resize((w, h)).convert('RGB')
+def endpaper(w, h, back=False):   # Vorsatzpapier in w × h px (mit --endpaper-dim abgedunkelt); hinten --endpaper-back, wenn angegeben
+    img = render(page_ref(a.endpaper_back if back and a.endpaper_back else a.endpaper), w).resize((w, h)).convert('RGB')
     if a.endpaper_dim != 1:
         img = Image.fromarray(np.clip(np.asarray(img, np.float32) * a.endpaper_dim, 0, 255).astype(np.uint8))
     return img
@@ -433,6 +435,8 @@ if finish_mask: extra['finishMask'] = finish_mask
 foil = {k: v for k, v in (('color', a.foil_color), ('rough', a.foil_rough), ('metal', a.foil_metal)) if v is not None}
 if foil: extra['foil'] = foil
 if a.light: extra['light'] = a.light
+if a.case and not a.jacket: extra['case'] = True
+if a.cover_color: extra['coverColor'] = a.cover_color
 if a.jacket:
     extra['jacket'] = True
     extra['jacketColor'] = '#%02x%02x%02x' % tuple(int(v) for v in jacket_rgb)   # Umschlagfarbe für die umgeschlagenen Kanten

@@ -2,9 +2,10 @@
 
 **3D-Buch-Framework: gedruckte Bücher als blätterbares Objekt im Netz.** By [html67](https://www.html67.org).
 
-Aus einem Ordner mit Bildern und einer kurzen `book.yaml` entsteht ein Hardcover, das man im Browser dreht und durchblättert: raues
-Bezugspapier, Wortmarke oder Logo blind oder in Heißfolie geprägt, Rückentitel, Kapitalband, Vorsatz, Seiten mit Papierstruktur. Dazu die
-PDF und eine einzige `.book`-Datei, die jede Website mit einem Tag zeigt:
+Aus einem Ordner mit Bildern und einer kurzen `book.yaml` entsteht ein Hardcover, das man im Browser dreht und durchblättert. Der
+Hausstil folgt den Katalogen von Sven Békési: anthrazitfarbener Karton, die Wortmarke weiß und eingeprägt, Bilder als Vorsatz über die
+Doppelseite, magentafarbenes Kapitalband, Seiten mit Papierstruktur. Ebenso gehen raues Bezugspapier mit Blindprägung oder Heißfolie.
+Dazu die PDF und eine einzige `.book`-Datei, die jede Website mit einem Tag zeigt:
 
 ```html
 <script type="module" src="https://cdn.jsdelivr.net/gh/svekesi/blackwell@main/book.js"></script>
@@ -27,8 +28,9 @@ git clone https://github.com/svekesi/blackwell && cd blackwell
 Ein eigenes Buch:
 
 ```bash
-./blackwell neu katalog --titel "Katalog 2026" --autor "Dein Name" --bilder ~/Bilder/katalog \
-  --bezug orange --veredelung folie-braun --schrift grotesk
+./blackwell neu katalog --titel "Katalog 2026" --autor "Dein Name" --bilder ~/Bilder/katalog     # Hausstil
+./blackwell neu katalog2 --titel "Katalog 2026" --bilder ~/Bilder/katalog \
+  --bezug orange --veredelung folie-braun --schrift grotesk                                        # Bezugspapier mit Heißfolie
 ./blackwell bauen books/katalog
 ```
 
@@ -50,17 +52,21 @@ autor: Maria Musterfrau
 format: quadrat              # quadrat 210×210 · hoch 200×250 · gross 240×300 · quer 297×210 · [Breite, Höhe]
 logo: titel                  # titel = Wortmarke aus dem Titel, oder eine Datei (SVG / PNG mit Transparenz)
 deckel:
-  bezug: orange              # raues Naturpapier: naturweiss sand kraft orange rot bordeaux blau petrol gruen grau anthrazit schwarz · "#rrggbb"
-  veredelung: folie-braun    # blind · folie-braun -schwarz -weiss -rot -gold -silber · keine
-  schrift: grotesk           # grotesk breit kunst antiqua elegant plakat rund futura
-  wortmarke: "MARIA\nMUSTER\nFRAU"
-  logo_breite: 0.8           # Anteil der Seitenbreite
+  bezug: karton-anthrazit    # Karton (matt, feines Korn): karton-anthrazit -schwarz -weiss
+                             # Bezugspapier (rau): naturweiss sand kraft orange rot bordeaux blau petrol gruen grau anthrazit schwarz · "#rrggbb"
+  veredelung: weiss-gepraegt # weiss-gepraegt (weiß gedruckt, eingeprägt, satiniert) · keine
+                             # nur auf Bezugspapier: blind · folie-braun -schwarz -weiss -rot -gold -silber
+  schrift: jost              # jost (geometrisch, klein) · grotesk breit kunst antiqua elegant plakat rund futura
+  wortmarke: "maria\nmusterfrau"
+  logo_breite: 0.68          # Anteil der Seitenbreite
   logo_position: unten       # unten · mitte · oben (unten/oben: Abstand zum Rand wie seitlich)
-  ruecken: titel             # titel · logo · leer (wird mitgeprägt)
-  kapitalband: braun         # passend · schwarz weiss braun rot magenta blau · "#rrggbb"
+  ruecken: titel             # titel · logo · leer
+  kapitalband: magenta       # passend · schwarz weiss braun rot magenta blau · "#rrggbb"
 innen:
   papier: natur-rau          # natur-rau · natur-fein · bilderdruck-matt
-  vorsatz: dunkel            # dunkel · hell · "#rrggbb" · bilder/datei.jpg
+  vorsatz:                   # Bilder als Doppelseite über Deckel innen und erstes/letztes Blatt; oder dunkel · hell · "#rrggbb"
+    vorne: bilder/01_Ufer.jpg
+    hinten: bilder/10_Feld.jpg
   mindestdicke: 10           # mm Buchblock: auch wenige Seiten sehen nach Buch aus
 web:
   home: https://example.com  # Link hinter dem Logo oben links
@@ -68,7 +74,7 @@ web:
   kamerafahrt: true          # Auftakt: flach über den Deckel, am Rücken entlang, zurück nach oben
 seiten:
 - titel
-- doppelseite: bilder/01_Ufer.jpg            # randlos über beide Seiten (fokus: "50% 35%")
+- doppelseite: bilder/04_Stadt.jpg           # randlos über beide Seiten (fokus: "50% 35%")
 - text: texte/vorwort.md
 - werk: bilder/02_Figur.jpg                  # rechts das ganze Bild mit Unterschrift, links ein Ausschnitt
   unterschrift: Figur I, Tusche auf Papier, 70 × 50 cm, 2024
@@ -76,11 +82,13 @@ seiten:
 - impressum
 ```
 
-Fehlt `seiten`, setzt Blackwell die Folge selbst: Querformate als Doppelseite, alles andere als Werk. Materialien, Folien, Papiere und
+Fehlt `seiten`, setzt Blackwell die Folge selbst: Querformate als Doppelseite, alles andere als Werk; `neu` nimmt das erste und das
+letzte Querformat als Vorsatz. Materialien, Folien, Papiere und
 Schriften stehen in [`materialien.yaml`](materialien.yaml) und lassen sich dort ergänzen.
 
 **Styleguide.** Großflächig und ruhig: Bilder randlos über die Doppelseite, Werke einzeln rechts mit kleiner grauer Unterschrift, viel
-Weiß, eine Schrift, keine Rahmen. Der Deckel trägt nur die Wortmarke oder das Logo, geprägt.
+Weiß, eine Schrift, keine Rahmen. Der Deckel trägt nur die Wortmarke oder das Logo, geprägt, im unteren Drittel; wer das Buch aufschlägt,
+sieht zuerst ein Bild über die ganze Doppelseite.
 
 ## Einbetten
 

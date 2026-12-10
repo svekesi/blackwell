@@ -806,6 +806,7 @@ const loadTex = (path, onLoad, onErr = () => {}) => assetUrl(path).then((u) => (
 
 function buildBook(m) {
   setFormat(m.pageMm, m.paper);
+  if (m.coverColor) coverEdgeMat.color.set(m.coverColor);   // Karton-Deckel in einer anderen Farbe als Anthrazit: Kanten und Rücken dazu
   const light = m.light ?? (m.jacket ? 'steep' : 'raking');   // manifest.light: 'raking' (Streiflicht, ca. 25°), 'steep' (ca. 55°) oder [x, y, z]
   if (light === 'steep') key.position.set(2.6, 5.2, -2.6);   // steiler, von hinten rechts: die gewölbte Folie fängt den Glanz auch in der Standardansicht (Standard beim Schutzumschlag)
   else if (Array.isArray(light) && light.length === 3) key.position.set(...light);
@@ -1341,7 +1342,7 @@ function assignTexture(sheet, face, tex) {
   if (mat.map === map) return;
   mat.map = map;
   const jk = state.manifest?.jacket;   // Schutzumschlag: ungeladen in der Umschlagfarbe statt Anthrazit, die helle Fläche kaum gedämpft
-  mat.color.set(map ? (outer && face === 'front' ? (jk ? 0xf6f6f6 : 0xe4e4e4) : 0xffffff) : outer ? (jk ? state.manifest.jacketColor : COVER) : PAPER);   // Schrift leicht gedämpft, damit Licht und Schatten der Prägung sichtbar bleiben
+  mat.color.set(map ? (outer && face === 'front' ? (jk ? 0xf6f6f6 : 0xe4e4e4) : 0xffffff) : outer ? (jk ? state.manifest.jacketColor : (state.manifest?.coverColor ?? COVER)) : PAPER);   // Schrift leicht gedämpft, damit Licht und Schatten der Prägung sichtbar bleiben
   if (outer && map && state.manifest?.jacket) {   // Schutzumschlag außen: mattes Papier mit Fasern (Rückseite mit Falz), kaum Glanzkante
     const back = sheet.outerFace === 'back' && state.backNormal;
     mat.normalMap = back || paperNormal; mat.normalScale.set(back ? 1 : 0.7, back ? 1 : 0.7); mat.roughness = 0.95; mat.clearcoat = 0;

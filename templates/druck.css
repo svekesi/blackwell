@@ -43,10 +43,15 @@ body { font-family: var(--ui); color: var(--ink); -webkit-print-color-adjust: ex
 .cover.pos-unten { align-items: flex-end; padding-bottom: calc((100% - var(--logo-w, 42%)) / 2); }   /* unten so weit vom Rand wie seitlich (Prozent beziehen sich auf die Breite) */
 .cover.pos-oben { align-items: flex-start; padding-top: calc((100% - var(--logo-w, 42%)) / 2); }
 .cover .logo { display: block; width: var(--logo-w, 42%); height: auto; }
+.cover .logo.hell { filter: brightness(0) invert(1); }   /* gedruckt in Weiß (dunkler Deckel) */
+.cover .logo.dunkel { filter: brightness(0); }
+.cover .ctitle, .spine .stitle { color: var(--wortmarke-farbe, #111); }
+.spine .slogo.hell { filter: brightness(0) invert(1); }
 .cover .ctitle { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; font-weight: 500; font-size: 10pt; letter-spacing: .22em; text-transform: uppercase; }
 .form { background: #fff; }
-.form .logo { filter: brightness(0); }
-.form .ctitle, .form .stitle { color: #000; }
+.cover.form .logo, .cover.form .logo.hell, .cover.form .logo.dunkel { filter: brightness(0); }
+.cover.form .ctitle, .spine.form .stitle { color: #000; }
+.form .slogo { filter: brightness(0); }
 .endpaper { background: var(--vorsatz); }
 .endpaper img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .spine { background: var(--bezug); display: flex; align-items: center; justify-content: center; }

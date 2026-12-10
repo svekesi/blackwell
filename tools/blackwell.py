@@ -70,8 +70,8 @@ def load(book_dir):
     fm = b.get('format', 'quadrat')
     b['_mm'] = list(fm) if isinstance(fm, list) else MAT['formate'].get(fm) or sys.exit(f'Format „{fm}“ unbekannt; möglich: {", ".join(MAT["formate"])} oder [Breite, Höhe]')
     dk = b.setdefault('deckel', {})
-    b['_bezug'], b['_bezugE'] = color(dk.get('bezug', 'sand'), MAT['bezug'], 'Bezug')
-    ver = dk.get('veredelung', 'blind')
+    b['_bezug'], b['_bezugE'] = color(dk.get('bezug', 'karton-anthrazit'), MAT['bezug'], 'Bezug')
+    ver = dk.get('veredelung', 'weiss-gepraegt')
     if ver not in MAT['veredelung']:
         sys.exit(f'Veredelung „{ver}“ unbekannt; möglich: {", ".join(MAT["veredelung"])}')
     b['_ver'] = ver
@@ -84,7 +84,15 @@ def load(book_dir):
         sys.exit('book.yaml: logo fehlt (Datei, die auf den Deckel geprägt wird, oder "titel" für eine Wortmarke aus dem Titel)')
     if b['logo'] != 'titel' and not (d / b['logo']).exists():
         sys.exit(f'Logo {d / b["logo"]} fehlt')
-    sf = dk.get('schrift', 'grotesk')
+    vs = inn.get('vorsatz', 'dunkel')   # dunkel · hell · "#rrggbb" · Bild · {vorne: Bild, hinten: Bild}: Bilder liegen als Doppelseite über Deckel innen und erstes/letztes Blatt
+    ep = (vs.get('vorne'), vs.get('hinten') or vs.get('vorne')) if isinstance(vs, dict) else (vs, vs) if isinstance(vs, str) and not vs.startswith('#') and vs not in ('dunkel', 'hell') else None
+    for e in ep or ():
+        if not e or not (d / e).exists(): sys.exit(f'Vorsatz-Bild {d / str(e)} fehlt')
+    b['_ep'] = ep
+    ve = MAT['veredelung'][ver]
+    if (b['_bezugE'] or {}).get('art') == 'karton' and ve and ve.get('art') != 'wortmarke':
+        sys.exit(f'Karton-Deckel ({dk.get("bezug")}) geht mit veredelung: weiss-gepraegt oder keine; Folie und Blindprägung brauchen ein Bezugspapier (sand, orange, schwarz …)')
+    sf = dk.get('schrift', 'jost')
     if sf not in MAT['schriften']:
         sys.exit(f'Schrift „{sf}“ unbekannt; möglich: {", ".join(MAT["schriften"])}')
     b['_font'] = MAT['schriften'][sf]
@@ -96,7 +104,7 @@ def font_css(b):
     f = b['_font']
     face = f"@font-face {{ font-family: 'Deckel'; src: url('{(ROOT / f['datei']).as_uri()}'); font-weight: 100 900; }}" if f.get('datei') else ''
     fam = "'Deckel'" if f.get('datei') else f['system']
-    v = f"--deckel-font: {fam}; --deckel-weight: {f.get('gewicht', 700)}; --deckel-axes: {f.get('achsen', 'normal')}; --deckel-case: {'uppercase' if f.get('versal', True) else 'none'}; --deckel-track: {f.get('sperrung', 0)}em; --deckel-lead: {f.get('zeilen', 0.9)};"
+    v = f"--deckel-font: {fam}; --deckel-weight: {f.get('gewicht', 700)}; --deckel-axes: {f.get('achsen', 'normal')}; --deckel-case: {'uppercase' if f.get('versal', True) else 'lowercase' if f.get('klein') else 'none'}; --deckel-track: {f.get('sperrung', 0)}em; --deckel-lead: {f.get('zeilen', 0.9)};"
     return face, v
 
 
@@ -131,10 +139,11 @@ def caption_from(p):
     return t
 
 
-def auto_pages(d):
+def auto_pages(d, skip=()):
     # Standard-Seitenfolge aus bilder/ (Styleguide): Titel, eröffnende Doppelseite, dann je Bild: quer → Doppelseite,
     # hoch/quadratisch → Werk (links ein Ausschnitt randlos, rechts das ganze Bild mit Unterschrift); Vorwort, wenn texte/vorwort.md da ist; Impressum
     imgs = sorted(p for p in (d / 'bilder').glob('*') if p.suffix.lower() in IMG_EXT) if (d / 'bilder').exists() else []
+    imgs = [p for p in imgs if p not in skip]   # Bilder des Vorsatzes kommen innen nicht noch einmal
     if not imgs:
         return ['titel', 'impressum']
     rel = lambda p: str(p.relative_to(d))
@@ -196,7 +205,9 @@ def focus(item):
 
 def build_pages(b):
     d, P = b['_dir'], Pages(b, None)
-    items = b.get('seiten') or auto_pages(d)
+    ep = b.get('_ep')
+    items = b.get('seiten') or auto_pages(d, [d / e for e in ep] if ep else ())
+    if ep: P.add('spread r', f'<img src="{b["_img"](d / ep[0])}" alt="">')   # Vorsatz vorn: rechte Hälfte (die linke klebt im Deckel)
     for it in items:
         if isinstance(it, str):
             it = {it: True}
@@ -226,14 +237,16 @@ def build_pages(b):
             if len(t) > 2600: print(f'  Hinweis: Text {val} ist lang ({len(t)} Zeichen), passt evtl. nicht auf eine Seite – teilen')
             P.add('text', f'<div class="flow">{md(t)}</div>', no=True)
         elif kind == 'impressum':
-            P.pad_to('l')
+            P.pad_to('r' if ep else 'l')   # mit Bild-Vorsatz rechts: links daneben folgt die letzte Seite, das Vorsatz
             jahr = time.strftime('%Y')
             P.add('imprint', f'<p><b>{esc(b.get("titel", ""))}</b><br>{esc(b.get("untertitel", ""))}</p><p>© {jahr} {esc(b.get("autor", ""))}</p>')
         elif kind == 'leer':
             P.add('blank', '')
         else:
             sys.exit(f'Seite „{kind}“ unbekannt; möglich: titel, doppelseite, werk, vollbild, text, impressum, leer')
-    if len(P.p) % 2: P.add('blank', '')
+    if ep:   # Vorsatz hinten: linke Hälfte auf der letzten Seite
+        P.pad_to('l'); P.add('spread l', f'<img src="{b["_img"](d / ep[1])}" alt="">')
+    elif len(P.p) % 2: P.add('blank', '')
     return P
 
 
@@ -383,33 +396,40 @@ def cmd_build(a):
     print(f'→ Innenteil: {n_inner} Seiten')
     print_pdf(out / 'druck' / 'buch.html', out / 'druck' / 'innen.pdf', W, H, n_inner)
     # Umschlag: Vorderseite, Rückseite, Form der Prägung, Vorsatz; Rücken und seine Form
-    dk, ver = b['deckel'], b['_ver']
-    leaves = n_inner / 2 + 2   # mit fliegendem Vorsatz vorn und hinten
+    dk, ver, ep = b['deckel'], b['_ver'], b['_ep']
+    ve = MAT['veredelung'][ver]
+    wm = bool(ve) and ve.get('art') == 'wortmarke'            # weiß gedruckt und eingeprägt (Hausstil)
+    karton = (b['_bezugE'] or {}).get('art') == 'karton'      # bedruckter Karton statt Bezugspapier
+    ink = ve['farbe'] if wm else dk.get('druckfarbe', '#111111')
+    tone = 'hell' if sum(hexrgb(ink)) > 384 else 'dunkel'
+    leaves = n_inner / 2 + (0 if ep else 2)   # ohne Bild-Vorsatz: fliegendes Vorsatzblatt vorn und hinten
     spine = round(max(float(b['innen'].get('mindestdicke', 10)), leaves * b['_papier']['dicke']) + 2 * 2.5 + 1.0, 1)   # Buchblock mindestens 10 mm (innen.mindestdicke): ein Buch soll nach Buch aussehen, auch mit wenigen Seiten
     lf = logo_files(b, out)
     logo = lf.as_uri() if lf else None
     lw = float(dk.get('logo_breite', 0.42 if lf else 0.8)) * 100
-    mark = f'<img class="logo" src="{logo}" alt="">' if lf else wordmark(b).replace('class="wordmark"', f'class="wordmark" style="--fit: {lw / 100:.3f}"')
+    mark = f'<img class="logo {tone}" src="{logo}" alt="">' if lf else wordmark(b).replace('class="wordmark"', f'class="wordmark" style="--fit: {lw / 100:.3f}"')
     pos = {'mitte': '', 'unten': ' pos-unten', 'oben': ' pos-oben'}.get(dk.get('logo_position', 'mitte'), '')
     title = esc(b.get('titel', ''))
     ctitle = f'<p class="ctitle">{title}</p>' if dk.get('titel_auf_deckel') else ''
-    printed = ver == 'keine'   # ohne Veredelung: Logo und Titel gedruckt
+    printed = ver == 'keine' or wm   # gedruckt: ohne Veredelung, oder weiß gedruckt und darüber geprägt
     front = f'<section class="pg cover{pos}">{mark + ctitle if printed else ""}</section>'
     back = f'<section class="pg cover"></section>'
     form = f'<section class="pg cover form{pos}">{mark}{ctitle}</section>'
     vs = b['innen'].get('vorsatz', 'dunkel')
     vorsatz = shade(b['_bezug'], 0.55) if vs == 'dunkel' else '#efece6' if vs == 'hell' else vs if str(vs).startswith('#') else '#ffffff'
-    vimg = f'<img src="{b["_img"](d / vs)}" alt="">' if not str(vs).startswith('#') and vs not in ('dunkel', 'hell') else ''
-    endp = f'<section class="pg endpaper">{vimg}</section>'
-    cvars = f'--bezug: {b["_bezug"]}; --logo-w: {lw:.1f}%; --vorsatz: {vorsatz}; {fvars}'
+    if ep:   # Bild-Vorsatz: Seite 4 = linke Hälfte des vorderen Bilds (Deckel innen), Seite 5 = rechte Hälfte des hinteren (Rückdeckel innen)
+        endp = f'<section class="pg spread l"><img src="{b["_img"](d / ep[0])}" alt=""></section><section class="pg spread r"><img src="{b["_img"](d / ep[1])}" alt=""></section>'
+    else:
+        endp = '<section class="pg endpaper"></section>'
+    cvars = f'--bezug: {b["_bezug"]}; --logo-w: {lw:.1f}%; --vorsatz: {vorsatz}; --wortmarke-farbe: {ink}; {fvars}'
     (out / 'druck' / 'umschlag.html').write_text(page_doc(cvars, front + back + form + endp, W, H, 'Umschlag', face, FIT_JS), encoding='utf-8')
-    print_pdf(out / 'druck' / 'umschlag.html', out / 'druck' / 'umschlag.pdf', W, H, 4)
+    print_pdf(out / 'druck' / 'umschlag.html', out / 'druck' / 'umschlag.pdf', W, H, 5 if ep else 4)
     rk = dk.get('ruecken', 'titel')
-    sin = f'<span class="stitle">{title}</span>' if rk == 'titel' or (rk == 'logo' and not logo) else f'<img class="slogo" src="{logo}" alt="">' if rk == 'logo' else ''
+    sin = f'<span class="stitle">{title}</span>' if rk == 'titel' or (rk == 'logo' and not logo) else f'<img class="slogo {tone}" src="{logo}" alt="">' if rk == 'logo' else ''
     sp = f'<section class="pg spine">{sin if printed else ""}</section><section class="pg spine form">{sin}</section>'
     (out / 'druck' / 'ruecken.html').write_text(page_doc(cvars, sp, spine, H, 'Rücken', face, FIT_JS), encoding='utf-8')
     print_pdf(out / 'druck' / 'ruecken.html', out / 'druck' / 'ruecken.pdf', spine, H, 2)
-    print(f'→ Umschlag: Rücken {spine} mm, Bezug {b["_bezug"]}, {ver}')
+    print(f'→ Umschlag: Rücken {spine} mm, {"Karton" if karton else "Bezugspapier"} {b["_bezug"]}, {ver}')
     # Lese-PDF: Vorderseite, Innenteil, Rückseite
     slug = re.sub(r'[^\w-]+', '-', b.get('titel', d.name)).strip('-').lower() or d.name
     pdf = out / 'druck' / f'{slug}.pdf'
@@ -420,22 +440,24 @@ def cmd_build(a):
     web = b.get('web', {}) or {}
     kb = dk.get('kapitalband', 'passend')
     headband = shade(b['_bezug'], 0.5) if kb == 'passend' else MAT['kapitalband'].get(kb, kb)
-    ve = MAT['veredelung'][ver]
-    tint = (b['_bezugE'] or {}).get('tint') or dk.get('tint')
+    tint = None if karton else (b['_bezugE'] or {}).get('tint') or dk.get('tint')
     foil_color = (ve or {}).get('farbe')
     if ve and foil_color == 'bezug':   # Blindprägung: die Farbe des Bezugs ohne die Färbung ringsum, also wie in echt etwas heller (gepresst, geglättet)
         foil_color = b['_bezug']
     pp = b['_papier']['paper']
     cmd = [sys.executable, '-I', str(ROOT / 'tools' / 'export.py'), '--interior', str(out / 'druck' / 'innen.pdf'),
            '--front', f'{out / "druck" / "umschlag.pdf"}:1', '--back', f'{out / "druck" / "umschlag.pdf"}:2', '--spine', f'{out / "druck" / "ruecken.pdf"}:1',
-           '--back-plain', f'{out / "druck" / "umschlag.pdf"}:2', '--endpaper', f'{out / "druck" / "umschlag.pdf"}:4', '--flyleaf',
-           '--jacket', '--groove-mm', '3', '--squares-mm', '3', '--turn-in-mm', '2', '--headband', headband, '--cover-mm', '2.5', '--paper-scale', '1',
+           '--back-plain', f'{out / "druck" / "umschlag.pdf"}:2', '--endpaper', f'{out / "druck" / "umschlag.pdf"}:4',
+           *(['--endpaper-back', f'{out / "druck" / "umschlag.pdf"}:5'] if ep else ['--flyleaf']),
+           *(['--case', '--cover-color', b['_bezug']] if karton else ['--jacket']), '--groove-mm', '3', '--squares-mm', '3', '--turn-in-mm', '2', '--headband', headband, '--cover-mm', '2.5', '--paper-scale', '1',
            '--px', str(a.px or (1280 if a.schnell else 2048)), '--prints', 'framed', '--plate', 'right',
            '--paper-grain', str(pp.get('grain', 1)), '--paper-relief', str(pp.get('relief', 1)), '--paper-tone', str(pp.get('tone', 1)),
            '--title', b.get('titel', d.name), '--out', str(out / 'player')]
     if 'white' in pp: cmd += ['--paper-white', str(pp['white'])]
     if 'ink' in pp: cmd += ['--paper-ink', str(pp['ink'])]
-    if ver != 'keine':
+    if wm:
+        cmd += ['--finish', 'wordmark', '--finish-mask', f'{out / "druck" / "umschlag.pdf"}:3']   # eingeprägt, die Schrift satiniert
+    elif ver != 'keine':
         cmd += ['--finish', 'foil', '--finish-mask', f'{out / "druck" / "umschlag.pdf"}:3', '--foil-color', foil_color]
         if rk != 'leer': cmd += ['--finish-mask-spine', f'{out / "druck" / "ruecken.pdf"}:2']
     if not lf:   # Wortmarke: aus der Form (Umschlag Seite 3) als PNG mit Transparenz, fürs weiße Logo oben links
@@ -460,7 +482,7 @@ def cmd_build(a):
     if r.returncode: sys.exit('Export fehlgeschlagen')
     # Prägung/Folie als Hauslook im Manifest (Farbe, Glanz, Relief)
     mf = out / 'player' / 'pages' / 'manifest.json'; m = json.load(open(mf))
-    if ve:
+    if ve and not wm:
         m['foil'] = {k: v for k, v in ve.items() if k != 'farbe'} | {'color': foil_color}
     if ver == 'blind': m['light'] = 'raking'   # Blindprägung lebt vom Streiflicht
     json.dump(m, open(mf, 'w'))
@@ -534,10 +556,14 @@ def cmd_new(a):
         for p in files: shutil.copy(p, d / 'bilder' / p.name)
     if a.vorwort:
         (d / 'texte' / 'vorwort.md').write_text(a.vorwort if not Path(a.vorwort).expanduser().exists() else Path(a.vorwort).expanduser().read_text(encoding='utf-8'), encoding='utf-8')
-    seiten = auto_pages(d)
+    allimg = sorted(p for p in (d / 'bilder').glob('*') if p.suffix.lower() in IMG_EXT)
+    land = [p for p in allimg if (lambda z: z[0] / z[1])(img_size(p)) >= 1.25]
+    ep = (land[0], land[-1]) if len(land) >= 3 else None   # genug Querformate: das erste und das letzte werden Vorsatz (Doppelseite über Deckel und Blatt)
+    seiten = auto_pages(d, ep or ())
+    relp = lambda p: str(p.relative_to(d))
     y = {'titel': a.titel or a.name, 'untertitel': a.untertitel or '', 'autor': a.autor or '', 'format': a.format, 'logo': logo,
-         'deckel': {'bezug': a.bezug, 'veredelung': a.veredelung, 'schrift': a.schrift, 'logo_breite': 0.42 if a.logo else 0.8, 'logo_position': 'mitte' if a.logo else 'unten', 'titel_auf_deckel': False, 'ruecken': 'titel', 'kapitalband': 'passend'},
-         'innen': {'papier': a.papier, 'vorsatz': 'dunkel', 'seitenzahlen': True},
+         'deckel': {'bezug': a.bezug, 'veredelung': a.veredelung, 'schrift': a.schrift, 'logo_breite': 0.42 if a.logo else 0.68, 'logo_position': 'mitte' if a.logo else 'unten', 'titel_auf_deckel': False, 'ruecken': 'titel', 'kapitalband': 'magenta'},
+         'innen': {'papier': a.papier, 'vorsatz': {'vorne': relp(ep[0]), 'hinten': relp(ep[1])} if ep else 'dunkel', 'seitenzahlen': True},
          'web': {'home': a.home or '', 'menu': [], 'pdf': True, 'boden': '#2a2a2c', 'kamerafahrt': True, 'autoplay': True},
          'seiten': seiten}
     text = yaml.safe_dump(y, allow_unicode=True, sort_keys=False, width=140)
@@ -551,9 +577,9 @@ def main():
     sub = ap.add_subparsers(dest='cmd', required=True)
     n = sub.add_parser('neu', help='Buchordner anlegen'); n.add_argument('name')
     n.add_argument('--titel'); n.add_argument('--untertitel'); n.add_argument('--autor'); n.add_argument('--logo'); n.add_argument('--bilder'); n.add_argument('--vorwort')
-    n.add_argument('--format', default='quadrat', choices=list(MAT['formate'])); n.add_argument('--bezug', default='sand')
-    n.add_argument('--veredelung', default='blind', choices=list(MAT['veredelung'])); n.add_argument('--papier', default='natur-rau', choices=list(MAT['innenpapier']))
-    n.add_argument('--schrift', default='grotesk', choices=list(MAT['schriften'])); n.add_argument('--home'); n.set_defaults(f=cmd_new)
+    n.add_argument('--format', default='quadrat', choices=list(MAT['formate'])); n.add_argument('--bezug', default='karton-anthrazit')
+    n.add_argument('--veredelung', default='weiss-gepraegt', choices=list(MAT['veredelung'])); n.add_argument('--papier', default='natur-rau', choices=list(MAT['innenpapier']))
+    n.add_argument('--schrift', default='jost', choices=list(MAT['schriften'])); n.add_argument('--home'); n.set_defaults(f=cmd_new)
     bu = sub.add_parser('bauen', help='PDF und 3D-Buch bauen'); bu.add_argument('buch'); bu.add_argument('--schnell', action='store_true', help='1280 px, ohne Vorschaubild'); bu.add_argument('--px', type=int, help='Seitenbreite in Pixeln (Standard 2048; 1280 = kleine Datei fürs Netz)'); bu.set_defaults(f=cmd_build)
     z = sub.add_parser('zeigen', help='lokal ansehen'); z.add_argument('buch'); z.add_argument('--port', type=int, default=4410); z.set_defaults(f=cmd_show)
     e = sub.add_parser('einbetten', help='iframe-Code'); e.add_argument('buch'); e.add_argument('--url', required=True); e.set_defaults(f=cmd_embed)

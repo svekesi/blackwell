@@ -17,29 +17,33 @@ Frag nur, was fehlt. Nenn bei jeder Frage den Standard, damit die Person einfach
    als große Wortmarke in der Deckelschrift (das ist der Standard und sieht meist besser aus als ein kleines Logo).
 3. **Bilder**: Welcher Ordner? Dateinamen werden zu Unterschriften (`03_Titel, Technik, Maße, Jahr.jpg` → „Titel, Technik, Maße, Jahr“).
 4. **Format**: `quadrat` 210 × 210 (Standard), `hoch` 200 × 250, `gross` 240 × 300, `quer` 297 × 210 oder eigene Maße.
-5. **Bezugspapier** des Hardcovers (raues Naturpapier): naturweiss, sand, kraft, orange, rot, bordeaux, blau, petrol, gruen, grau, anthrazit,
-   schwarz oder eine eigene Farbe `#rrggbb`. Standard: `sand`.
-6. **Veredelung** der Wortmarke bzw. des Logos (und des Rückentitels): `blind` (Blindprägung, Standard), `folie-braun`, `folie-schwarz`,
-   `folie-weiss`, `folie-rot`, `folie-gold`, `folie-silber`, `keine` (nur gedruckt).
-7. **Deckelschrift**: grotesk (schmal, kräftig; Standard), breit, kunst, antiqua, elegant, plakat, rund, futura.
+5. **Deckel**: Karton, matt mit feinem Korn (`karton-anthrazit` = Hausstil und Standard, `karton-schwarz`, `karton-weiss`), oder raues
+   Bezugspapier: naturweiss, sand, kraft, orange, rot, bordeaux, blau, petrol, gruen, grau, anthrazit, schwarz, eigene Farbe `#rrggbb`.
+6. **Veredelung** der Wortmarke bzw. des Logos: `weiss-gepraegt` (weiß gedruckt, eingeprägt, satiniert; Standard, für dunkle Deckel),
+   `keine`; nur auf Bezugspapier auch `blind` (Blindprägung), `folie-braun`, `folie-schwarz`, `folie-weiss`, `folie-rot`, `folie-gold`,
+   `folie-silber` (dann wird der Rückentitel mitgeprägt).
+7. **Deckelschrift**: jost (geometrisch, klein geschrieben; Standard), grotesk (schmal, kräftig), breit, kunst, antiqua, elegant, plakat,
+   rund, futura.
 8. Optional: Vorwort (Text oder Datei), Website (Link hinter dem Logo), Menüpunkte für das Burger-Menü.
 
-Gute Paare, wenn jemand unsicher ist: sand + blind + grotesk · orange + folie-braun + grotesk · schwarz + folie-weiss + plakat ·
-naturweiss + folie-schwarz + antiqua · bordeaux + folie-gold + elegant · anthrazit + blind + breit.
+Hausstil (Standard, wie die Kataloge von Sven Békési): karton-anthrazit + weiss-gepraegt + jost, Wortmarke klein in zwei Zeilen im unteren
+Drittel, Kapitalband magenta, vorn und hinten ein Bild als Vorsatz über die Doppelseite. Andere gute Paare: sand + blind + grotesk ·
+orange + folie-braun + grotesk · schwarz + folie-weiss + plakat · naturweiss + folie-schwarz + antiqua · bordeaux + folie-gold + elegant.
 
 ## 2. Anlegen
 
 ```bash
 ./blackwell neu <name> --titel "…" --untertitel "…" --autor "…" --bilder <ordner> \
-  --format quadrat --bezug sand --veredelung blind --schrift grotesk [--logo <datei>] [--vorwort <datei-oder-text>] [--home https://…]
+  [--format quadrat] [--bezug karton-anthrazit] [--veredelung weiss-gepraegt] [--schrift jost] [--logo <datei>] [--vorwort <datei-oder-text>] [--home https://…]
 ```
 
 Das schreibt `books/<name>/book.yaml` mit einer Seitenfolge nach dem Styleguide. Danach `book.yaml` durchsehen und anpassen:
 
-- `deckel.wortmarke: "ZEILE\nZEILE"` bricht die Wortmarke von Hand um (kurze Zeilen, 2–4), `logo_breite` (Anteil der Seitenbreite,
-  Wortmarke 0.8, Logo 0.42), `logo_position: unten | mitte | oben` (unten/oben: Abstand zum Rand wie seitlich).
-- `deckel.ruecken: titel | logo | leer` (wird mitgeprägt), `kapitalband: passend | schwarz | weiss | braun | rot | magenta | blau`.
-- `innen.papier: natur-rau | natur-fein | bilderdruck-matt`, `vorsatz: dunkel | hell | #rrggbb | bilder/datei.jpg`,
+- `deckel.wortmarke: "zeile\nzeile"` bricht die Wortmarke von Hand um (kurze Zeilen, 2–4), `logo_breite` (Anteil der Seitenbreite,
+  Wortmarke 0.68–0.8, Logo 0.42), `logo_position: unten | mitte | oben` (unten/oben: Abstand zum Rand wie seitlich).
+- `deckel.ruecken: titel | logo | leer`, `kapitalband: magenta | passend | schwarz | weiss | braun | rot | blau`.
+- `innen.papier: natur-rau | natur-fein | bilderdruck-matt`, `vorsatz: {vorne: bild, hinten: bild}` (Doppelseite über Deckel innen und
+  erstes/letztes Blatt; `neu` nimmt das erste und letzte Querformat) oder `dunkel | hell | #rrggbb` (dann mit fliegendem Vorsatzblatt),
   `mindestdicke` (mm Buchblock, Standard 10: das Buch wirkt nie wie ein Heft).
 - `web.menu: [{name: …, link: …}]`, `web.home`, `web.kamerafahrt`, `web.autoplay`, `web.pdf`, `web.boden` (Farbe des Tischs).
 
@@ -52,7 +56,8 @@ Großflächig, viel Weiß, wenige Regeln:
 - **Werk** (`werk: bild`): rechts das ganze Bild mit Unterschrift, links ein randloser Ausschnitt desselben Bilds (`zoom`, `fokus`;
   `detail: false` lässt die linke Seite weg).
 - **Vollbild** (`vollbild: bild`): eine Seite randlos. **Text** (`text: datei.md`): eine schmale Spalte, höchstens eine Seite je Eintrag.
-- Anfang: `titel`, dann eine starke Doppelseite. Ende: `impressum`. Abwechseln: nach zwei, drei Werken wieder eine Doppelseite.
+- Anfang: das Vorsatz-Bild, `titel`, dann eine starke Doppelseite. Ende: `impressum`, das hintere Vorsatz-Bild. Abwechseln: nach zwei,
+  drei Werken wieder eine Doppelseite.
 - Keine Rahmen, keine Schatten, keine zweite Schrift im Innenteil. Unterschriften klein und grau an der Grundlinie.
 
 ## 4. Bauen und zeigen

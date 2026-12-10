@@ -7,7 +7,10 @@ formate:            # Breite × Höhe in mm (beschnitten)
   gross: [240, 300]
   quer: [297, 210]
 
-bezug:              # Bezugspapier des Hardcovers (Naturpapier, raue Struktur)
+bezug:              # Deckel: Bezugspapier (Naturpapier, raue Struktur) oder bedruckter Karton (art: karton; matt, feines Korn)
+  karton-anthrazit: { farbe: "#1c1c1c", art: karton }      # Hausstil: wie der Katalog von Sven Békési
+  karton-schwarz:   { farbe: "#101010", art: karton }
+  karton-weiss:     { farbe: "#eeebe5", art: karton }
   naturweiss: { farbe: "#ebe5d8", tint: [0.86, 0.85, 0.83] }
   sand:       { farbe: "#d8c5a2", tint: [0.84, 0.82, 0.78] }
   kraft:      { farbe: "#a77c4f", tint: [0.84, 0.8, 0.74] }
@@ -22,6 +25,7 @@ bezug:              # Bezugspapier des Hardcovers (Naturpapier, raue Struktur)
   schwarz:    { farbe: "#1a1a1a", tint: [0.92, 0.92, 0.92] }
 
 veredelung:         # Prägung des Logos (und des Rückentitels). blind: ohne Farbe, nur eingeprägt; folie-*: Heißfolie (Pigment)
+  weiss-gepraegt: { art: wortmarke, farbe: "#ffffff" }   # Hausstil: weiß gedruckt, eingeprägt, die Schrift satiniert glänzend (auf dunklem Deckel)
   blind:         { farbe: bezug, rough: 0.86, metal: 0.0, spec: [0.04, 0.04, 0.04], depth: 0.45, bulge: 0.06, R: 0.9, fiber: 0.6, tone: 0.45 }   # gepresstes Papier: heller und glatter als ringsum
   folie-braun:   { farbe: "#3c2216", rough: 0.28, metal: 0.12, spec: [0.22, 0.14, 0.08] }
   folie-schwarz: { farbe: "#141414", rough: 0.3, metal: 0.1, spec: [0.12, 0.12, 0.12] }
@@ -52,4 +56,5 @@ schriften:         # für die Wortmarke (logo: titel), den Rücken und die Titel
   elegant:  { datei: schriften/instrument/InstrumentSerif.ttf, gewicht: 400, versal: false, sperrung: -0.01, zeilen: 0.9 }                                     # Instrument Serif
   plakat:   { datei: schriften/bigshoulders/BigShouldersDisplay.ttf, gewicht: 900, versal: true, sperrung: 0.01, zeilen: 0.84 }                               # Big Shoulders Display
   rund:     { datei: schriften/unbounded/Unbounded.ttf, gewicht: 700, versal: true, sperrung: -0.02, zeilen: 0.95 }                                            # Unbounded
+  jost:     { datei: schriften/jost/Jost.ttf, gewicht: 500, versal: false, klein: true, sperrung: 0, zeilen: 1.02 }                                                    # Jost (geometrisch, klein geschrieben): Hausstil
   futura:   { system: '"Futura PT", Futura, "Avenir Next", sans-serif', gewicht: 500, versal: true, sperrung: 0.12, zeilen: 1.0 }                              # Systemschrift (nur macOS sicher)
