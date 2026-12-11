@@ -1,6 +1,6 @@
 // <book> – ein gedrucktes Buch als 3D-Objekt in jeder Website. Eine Zeile lädt es:
 //
-//   <script type="module" src="https://cdn.jsdelivr.net/gh/svekesi/blackwell@main/book.js"></script>
+//   <script type="module" src="https://svekesi.github.io/blackwell/book.js"></script>
 //   <book src="katalog.book" title="Katalog 2026" controls nav autoplay full></book>
 //
 // html67-kompatibel: <book> ist der bare Name, <wl-book> das Element dahinter (wie <model> → <wl-model-viewer>). Mit der html67-Runtime
@@ -21,7 +21,10 @@
 //   full           volle Fensterbreite, randlos (bricht aus dem Inhaltsrahmen aus); Höhe dann 100svh
 //   height / ratio Höhe ("80vh", "640px") oder Seitenverhältnis ("16/9"); Standard 16/9, mit full der ganze Bildschirm
 //   caption, credit, license, cite   Zeile unter dem Buch (html67-Konvention für Medien-Nachweise; creator / work-url als Aliasse)
-const PLAYER = new URL('./player/index.html', import.meta.url).href;
+// Der Player ist eine HTML-Seite und muss als text/html ausgeliefert werden. jsDelivr und raw.githubusercontent liefern HTML als Text aus:
+// von dort geladen, kommt der Player von GitHub Pages. Wer Blackwell selbst hostet, bekommt den Player neben book.js.
+const HERE = new URL(import.meta.url);
+const PLAYER = /(^|\.)jsdelivr\.net$|(^|\.)githubusercontent\.com$|(^|\.)unpkg\.com$/.test(HERE.hostname) ? 'https://svekesi.github.io/blackwell/player/index.html' : new URL('./player/index.html', HERE).href;
 const css = `
   :host { display: block; position: relative; width: 100%; aspect-ratio: var(--book-ratio, 16 / 9); min-height: 320px; contain: layout; }
   :host([full]) { width: 100vw; margin-left: calc(50% - 50vw) !important; margin-right: 0 !important; max-width: none; aspect-ratio: auto; height: var(--book-height, 100vh); height: var(--book-height, 100svh); }

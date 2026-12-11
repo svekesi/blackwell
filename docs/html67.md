@@ -4,7 +4,7 @@
 Logik: ein Datei-Renderer wie `<img>`, `<video>` oder `<model>`, nur für gebundene Bücher.
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/svekesi/blackwell@main/book.js"></script>
+<script type="module" src="https://svekesi.github.io/blackwell/book.js"></script>
 <book src="katalog.book" title="Katalog 2026" controls nav intro autoplay full
       credit="Foto: A. Müller" license="CC BY 4.0" cite="https://example.com/katalog">
   <img src="katalog.jpg" alt="Deckel des Katalogs">   <!-- Ersatz ohne JavaScript -->

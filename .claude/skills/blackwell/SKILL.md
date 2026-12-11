@@ -81,7 +81,7 @@ abgeschnitten, Abstände), Rücken lesbar, erste Doppelseite, eine Werk-Seite. B
 In eine Website (volle Breite, randlos, Logo und Burger-Menü weiß schwebend oben links und rechts):
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/svekesi/blackwell@main/book.js"></script>
+<script type="module" src="https://svekesi.github.io/blackwell/book.js"></script>
 <book src="https://…/<titel>.book" title="…" controls nav intro autoplay full></book>
 ```
 

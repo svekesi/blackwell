@@ -8,7 +8,7 @@ Doppelseite, magentafarbenes Kapitalband, Seiten mit Papierstruktur. Ebenso gehe
 Dazu die PDF und eine einzige `.book`-Datei, die jede Website mit einem Tag zeigt:
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/gh/svekesi/blackwell@main/book.js"></script>
+<script type="module" src="https://svekesi.github.io/blackwell/book.js"></script>
 <book src="katalog.book" title="Katalog 2026" controls nav intro autoplay full></book>
 ```
 

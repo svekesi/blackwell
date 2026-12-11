@@ -84,7 +84,7 @@
     const pg = parseInt($('page').value, 10); if (pg > 1) a.push(`page="${pg}"`);
     if ($('bgOn').checked) a.push(`background="${$('bg').value}"`);
     if (full) a.push('full'); if (h !== 'screen') a.push(`ratio="${h}"`); else if (!full) a.push('height="100svh"');
-    return `<script type="module" src="https://cdn.jsdelivr.net/gh/svekesi/blackwell@main/book.js"><\/script>\n<book ${a.join(' ')}></book>`;
+    return `<script type="module" src="https://svekesi.github.io/blackwell/book.js"><\/script>\n<book ${a.join(' ')}></book>`;
   }
   function code(src) {
     const full = $('width').value === 'full', h = $('height').value;
