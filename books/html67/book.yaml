@@ -1,21 +1,25 @@
-# Demo-Buch: html67 (schwarzes Querformat, Plakette blind geprägt, Logo in Silber-, Pink- und Grünfolie, pinkes Vorsatz). Bauen: ./blackwell bauen books/html67
+# Demo-Buch: html67. Sehr raues pinkes Bezugspapier, Plakette blind geprägt, Logo in schwarzer Folie, die 6 weiß; jede Folie eine Doppelseite.
+# Bauen: ./blackwell bauen books/html67
 titel: html67
 untertitel: A new AI, app ’n web standard
 autor: The Wilhelm Project
-format: [297, 167]             # quer, 16:9 wie die Folien
+format: [187, 210]             # eine 16:9-Folie füllt die Doppelseite (374 × 210 mm)
 logo: logo.svg
 deckel:
-  bezug: schwarz               # raues schwarzes Bezugspapier
-  veredelung: folie-druck      # Folie in den Farben des Logos: Silber, Pink, Grün
+  bezug: pink
+  struktur: 2.6                # sehr rau
+  veredelung: folie-druck      # Folie in den Farben des Logos: Schwarz, die 6 Weiß
+  folie: {metal: 0.12, rough: 0.3, env: 0.45}   # Pigmentfolie, kein Metall
   blind: plakette.svg          # die abgerundete Plakette um das Logo, blind geprägt
   schrift: jost
-  logo_breite: 0.7
+  logo_breite: 0.76
   logo_position: mitte
   ruecken: logo
-  kapitalband: "#fc10b4"
+  kapitalband: "#141414"
 innen:
   papier: bilderdruck-matt
-  vorsatz: "#fc10b4"           # pinke Seiten vorn und hinten
+  vorsatz: "#141414"
+  bund: 2.5                    # mm: die Mitte jeder Folie steht auf beiden Seiten, im Falz geht keine Schrift verloren
   seitenzahlen: false
 web:
   home: https://www.html67.org
@@ -28,16 +32,16 @@ web:
   autoplay: true
 seiten:
 - titel
-- vollbild: folien/02.jpg
-- vollbild: folien/03.jpg
-- vollbild: folien/04.jpg
-- vollbild: folien/05.jpg
-- vollbild: folien/06.jpg
-- vollbild: folien/07.jpg
-- vollbild: folien/08.jpg
-- vollbild: folien/09.jpg
-- vollbild: folien/10.jpg
-- vollbild: folien/13.jpg
-- vollbild: folien/14.jpg
-- vollbild: folien/15.jpg
+- doppelseite: folien/02.jpg
+- doppelseite: folien/03.jpg
+- doppelseite: folien/04.jpg
+- doppelseite: folien/05.jpg
+- doppelseite: folien/06.jpg
+- doppelseite: folien/07.jpg
+- doppelseite: folien/08.jpg
+- doppelseite: folien/09.jpg
+- doppelseite: folien/10.jpg
+- doppelseite: folien/13.jpg
+- doppelseite: folien/14.jpg
+- doppelseite: folien/15.jpg
 - impressum

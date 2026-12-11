@@ -15,6 +15,7 @@ bezug:              # Deckel: Bezugspapier (Naturpapier, raue Struktur) oder bed
   sand:       { farbe: "#d8c5a2", tint: [0.84, 0.82, 0.78] }
   kraft:      { farbe: "#a77c4f", tint: [0.84, 0.8, 0.74] }
   orange:     { farbe: "#f04f23", tint: [0.64, 0.5, 0.3] }
+  pink:       { farbe: "#fc10b4", tint: [0.62, 0.4, 0.58] }
   rot:        { farbe: "#9e2b25", tint: [0.8, 0.74, 0.7] }
   bordeaux:   { farbe: "#5e1f2a", tint: [0.86, 0.82, 0.8] }
   blau:       { farbe: "#22395c", tint: [0.86, 0.86, 0.88] }

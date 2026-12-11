@@ -21,7 +21,7 @@ Benannt nach Elizabeth Blackwell (1707–1758), die für *A Curious Herbal* 500 
 ```bash
 git clone https://github.com/svekesi/blackwell && cd blackwell
 ./setup.sh                                  # Python-Umgebung; braucht Python 3.10+ und Google Chrome
-./blackwell bauen books/beispiel            # baut das Beispiel im Hausstil (books/html67: die Live-Demo, schwarz, Plakette blind geprägt, Logo in farbiger Folie)
+./blackwell bauen books/beispiel            # baut das Beispiel im Hausstil (books/html67: die Live-Demo, raues Pink, Plakette blind geprägt, Logo in schwarzer und weißer Folie, jede Folie eine Doppelseite)
 ./blackwell zeigen books/beispiel           # http://127.0.0.1:4410/…
 ```
 
@@ -58,6 +58,7 @@ deckel:
                              # nur auf Bezugspapier: blind · folie-braun -schwarz -weiss -rot -gold -silber
                              # folie-druck: Folie in den Farben des Logos, auch mehrfarbig (Logo farbig anlegen)
   # blind: plakette.svg      # dazu eine Fläche blind geprägt (gleiche viewBox wie das Logo), z. B. eine Plakette um das Folienlogo
+  # struktur: 2              # Relief des Bezugspapiers (1 normal, 2–2.6 sehr rau) · folie: {rough: 0.3, metal: 0.1}  Glanz der Folie
   schrift: jost              # jost (geometrisch, klein) · grotesk breit kunst antiqua elegant plakat rund futura
   wortmarke: "maria\nmusterfrau"
   logo_breite: 0.68          # Anteil der Seitenbreite
@@ -70,6 +71,7 @@ innen:
     vorne: bilder/01_Ufer.jpg
     hinten: bilder/10_Feld.jpg
   mindestdicke: 10           # mm Buchblock: auch wenige Seiten sehen nach Buch aus
+  # bund: 2.5                # mm: Doppelseiten zeigen die Mitte auf beiden Seiten, im Falz geht keine Schrift verloren (Folien, Pläne)
 web:
   home: https://example.com  # Link hinter dem Logo oben links
   menu: [{name: Arbeiten, link: "https://example.com/arbeiten"}]

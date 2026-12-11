@@ -10,8 +10,9 @@ body { font-family: var(--ui); color: var(--ink); -webkit-print-color-adjust: ex
 
 /* Doppelseite: ein Bild über beide Seiten, links die linke, rechts die rechte Hälfte */
 .spread img { position: absolute; top: 0; height: 100%; width: 200%; max-width: none; object-fit: cover; }
-.spread.l img { left: 0; }
-.spread.r img { left: -100%; }
+/* --bund (innen.bund, mm): so viel von der Mitte zeigt jede Seite doppelt, damit im Falz nichts verschwindet (Schrift in Folien, Plänen) */
+.spread.l img { left: calc(0mm - var(--bund, 0mm)); }
+.spread.r img { left: calc(-100% + var(--bund, 0mm)); }
 /* Vollbild und Ausschnitt (Detail): randlos */
 .full img, .detail img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .detail img { transform-origin: var(--fx, 50%) var(--fy, 50%); transform: scale(var(--zoom, 1.6)); }

@@ -260,8 +260,8 @@ def image_cache(out):
         if not dst.exists() or dst.stat().st_mtime < p.stat().st_mtime:
             with Image.open(p) as im:
                 im = ImageOps.exif_transpose(im).convert('RGB')
-                im.thumbnail((3000, 3000), Image.LANCZOS)   # ≈ 180 dpi über eine 420-mm-Doppelseite: genug für das 3D-Buch und die Lese-PDF
-                im.save(dst, quality=84, optimize=True)
+                im.thumbnail((4400, 4400), Image.LANCZOS)   # eine Doppelseite braucht 2 × 2048 px: Schrift in Bildern (Folien, Pläne) bleibt scharf
+                im.save(dst, quality=86, optimize=True)
         return dst.as_uri()
     return get
 
@@ -392,7 +392,7 @@ def cmd_build(a):
     n_inner = len(P.p)
     # Innenteil
     face, fvars = font_css(b)
-    (out / 'druck' / 'buch.html').write_text(page_doc(fvars, P.html(), W, H, b.get('titel', 'Buch'), face), encoding='utf-8')
+    (out / 'druck' / 'buch.html').write_text(page_doc(f'{fvars} --bund: {float(b["innen"].get("bund", 0))}mm;', P.html(), W, H, b.get('titel', 'Buch'), face), encoding='utf-8')
     print(f'→ Innenteil: {n_inner} Seiten')
     print_pdf(out / 'druck' / 'buch.html', out / 'druck' / 'innen.pdf', W, H, n_inner)
     # Umschlag: Vorderseite, Rückseite, Form der Prägung, Vorsatz; Rücken und seine Form
@@ -492,6 +492,9 @@ def cmd_build(a):
     mf = out / 'player' / 'pages' / 'manifest.json'; m = json.load(open(mf))
     if ve and not wm:
         m['foil'] = {k: v for k, v in ve.items() if k != 'farbe'} | ({'fromPrint': True} if fp else {'color': foil_color})
+    if ve and not wm and isinstance(dk.get('folie'), dict): m['foil'].update(dk['folie'])   # deckel.folie: Glanz, Metall … dieses Buchs (rough, metal, env)
+    if not karton and dk.get('struktur'):   # deckel.struktur: Relief des Bezugspapiers (1 = normal, 2 = sehr rau)
+        m['coverPaper'] = {**m.get('coverPaper', {}), 'amt': round(1.75 * float(dk['struktur']), 2), 'tone': round(min(0.9, 0.55 * (0.6 + 0.4 * float(dk['struktur']))), 2)}
     if ver == 'blind': m['light'] = 'raking'   # Blindprägung lebt vom Streiflicht
     json.dump(m, open(mf, 'w'))
     if not a.schnell:
