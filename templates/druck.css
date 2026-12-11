@@ -46,6 +46,14 @@ body { font-family: var(--ui); color: var(--ink); -webkit-print-color-adjust: ex
 .cover .logo { display: block; width: var(--logo-w, 42%); height: auto; }
 .cover .logo.hell { filter: brightness(0) invert(1); }   /* gedruckt in Weiß (dunkler Deckel) */
 .cover .logo.dunkel { filter: brightness(0); }
+/* Logo aus mehreren Lagen an derselben Stelle (z. B. farbige Plakette unter dem Logo): die erste Lage gibt die Größe, die anderen liegen deckungsgleich darüber */
+.stack { position: relative; flex: none; width: var(--logo-w, 42%); }
+.stack > img { display: block; width: 100%; height: auto; }
+.stack > img + img { position: absolute; inset: 0; height: 100%; }
+.sstack { position: relative; flex: none; height: calc(var(--w) * .62); transform: rotate(90deg); }
+.sstack > img { display: block; height: 100%; width: auto; max-width: none; transform: none; }
+.sstack > img + img { position: absolute; inset: 0; }
+.form .stack img, .form .sstack img { filter: brightness(0); }
 .cover .ctitle, .spine .stitle { color: var(--wortmarke-farbe, #111); }
 .spine .slogo.hell { filter: brightness(0) invert(1); }
 .cover .ctitle { position: absolute; left: 0; right: 0; bottom: 9%; text-align: center; font-weight: 500; font-size: 10pt; letter-spacing: .22em; text-transform: uppercase; }

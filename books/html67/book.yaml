@@ -1,4 +1,4 @@
-# Demo-Buch: html67. Sehr raues pinkes Bezugspapier, Plakette blind geprägt, Logo in schwarzer Folie, die 6 weiß; jede Folie eine Doppelseite.
+# Demo-Buch: html67. Raues pinkes Bezugspapier, weiße Plakette eingeprägt, Logo in Folie (schwarz, 6 pink, 7 grün); jede Folie eine Doppelseite.
 # Bauen: ./blackwell bauen books/html67
 titel: html67
 untertitel: A new AI, app ’n web standard
@@ -7,14 +7,17 @@ format: [187, 210]             # eine 16:9-Folie füllt die Doppelseite (374 × 
 logo: logo.svg
 deckel:
   bezug: pink
-  struktur: 2.6                # sehr rau
-  veredelung: folie-druck      # Folie in den Farben des Logos: Schwarz, die 6 Weiß
-  folie: {metal: 0.12, rough: 0.3, env: 0.45}   # Pigmentfolie, kein Metall
-  blind: plakette.svg          # die abgerundete Plakette um das Logo, blind geprägt
+  struktur: 1.5                # raues Bezugspapier
+  korn: 30                     # grobe Struktur (Kachel in mm)
+  licht: raking                # Streiflicht: die Struktur lebt vom Schatten
+  veredelung: folie-druck      # Folie in den Farben des Logos: Schrift schwarz, 6 pink, 7 grün
+  folie: {metal: 0.1, rough: 0.32, env: 0.45}   # Pigmentfolie, kein Metall
+  blind: plakette.svg          # die abgerundete Plakette um das Logo, eingeprägt
+  blind_farbe: "#f6f4f0"       # und weiß gedruckt
   schrift: jost
   logo_breite: 0.76
   logo_position: mitte
-  ruecken: logo
+  ruecken: logo                # der ganze Tag auch auf dem Rücken
   kapitalband: "#141414"
 innen:
   papier: bilderdruck-matt

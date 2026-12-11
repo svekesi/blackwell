@@ -345,8 +345,8 @@ function withCoverPaper(mat, boardMm, foil = false) {
   const tint = new THREE.Color().setRGB(...COVER_PAPER.tint, THREE.LinearSRGBColorSpace), foilC = new THREE.Color(FOIL.color);
   mat.specularIntensity = COVER_PAPER.spec;   // Naturpapier: kaum Glanz (sonst wirkt es matt laminiert)
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { cpNormal: { value: paper.normal }, cpTone: { value: paper.tone }, cpRep: { value: rep }, cpTint: { value: tint }, cpFoil: { value: foilC }, cpFoilSpec: { value: new THREE.Vector3(...FOIL.spec) } });
-    sh.fragmentShader = 'uniform sampler2D cpNormal;\nuniform sampler2D cpTone;\nuniform vec2 cpRep;\nuniform vec3 cpTint;\nuniform vec3 cpFoil;\nuniform vec3 cpFoilSpec;\n' + sh.fragmentShader
+    Object.assign(sh.uniforms, { cpNormal: { value: paper.normal }, cpTone: { value: paper.tone }, cpRep: { value: rep }, cpTint: { value: tint }, cpFoil: { value: foilC }, cpFoilSpec: { value: new THREE.Vector3(...FOIL.spec) }, cpPaperC: { value: new THREE.Color(state.manifest?.jacketColor ?? '#ffffff') } });
+    sh.fragmentShader = 'uniform sampler2D cpNormal;\nuniform sampler2D cpTone;\nuniform vec2 cpRep;\nuniform vec3 cpTint;\nuniform vec3 cpFoil;\nuniform vec3 cpFoilSpec;\nuniform vec3 cpPaperC;\n' + sh.fragmentShader
       .replace('#include <map_fragment>', `#include <map_fragment>
 	float foilM = 0.0, blindM = 0.0;
 	vec3 printC = diffuseColor.rgb;   // die gedruckte Farbe an dieser Stelle (foil.fromPrint: die Folie nimmt sie an, z. B. Silber und Pink in einem Logo)
@@ -357,7 +357,9 @@ function withCoverPaper(mat, boardMm, foil = false) {
 	#ifdef USE_MAP
 	vec2 cpUv = vMapUv * cpRep;
 	float cpT = 0.6 * texture2D( cpTone, cpUv ).r + 0.4 * texture2D( cpTone, mat2( 0.254, -0.191, 0.191, 0.254 ) * cpUv + vec2( 0.53, 0.19 ) ).r;   // zwei Lagen, gedreht und in zwei Maßstäben: keine Kachelwiederholung
-	vec3 paperF = mix( cpTint * mix( 1.0, cpT, ${COVER_PAPER.tone.toFixed(3)} ), vec3( 1.12 * mix( 1.0, cpT, ${(COVER_PAPER.tone * 0.4).toFixed(3)} ) ), 0.7 * blindM );   // gepresst: heller, weniger wolkig
+	float isPaper = 1.0 - smoothstep( 0.12, 0.3, distance( printC, cpPaperC ) );   // die Färbung gilt dem Papier, nicht dem, was darauf gedruckt ist (Weiß bleibt weiß)
+	vec3 paperF = mix( vec3( mix( 1.0, cpT, ${(COVER_PAPER.tone * 0.4).toFixed(3)} ) ), cpTint * mix( 1.0, cpT, ${COVER_PAPER.tone.toFixed(3)} ), isPaper );
+	paperF = mix( paperF, vec3( 1.12 * mix( 1.0, cpT, ${(COVER_PAPER.tone * 0.4).toFixed(3)} ) ), 0.7 * blindM );   // gepresst: heller, weniger wolkig
 	diffuseColor.rgb *= mix( vec3( 1.0 ), paperF, 1.0 - foilM );
 	diffuseColor.rgb = mix( diffuseColor.rgb, ${FOIL.fromPrint ? 'printC' : 'cpFoil'} * mix( 1.0, texture2D( cpTone, cpUv ).r, ${FOIL.tone.toFixed(3)} ), foilM );
 	#endif

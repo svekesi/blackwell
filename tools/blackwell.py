@@ -408,14 +408,25 @@ def cmd_build(a):
     lf = logo_files(b, out)
     logo = lf.as_uri() if lf else None
     lw = float(dk.get('logo_breite', 0.42 if lf else 0.8)) * 100
-    mark = f'<img class="logo {tone}" src="{logo}" alt="">' if lf else wordmark(b).replace('class="wordmark"', f'class="wordmark" style="--fit: {lw / 100:.3f}"')
+    blind = dk.get('blind')   # zusätzliche Prägung einer Fläche in der Größe des Logos (gleiche viewBox), z. B. eine Plakette darum; mit blind_farbe farbig gedruckt
+    bcol, shape = dk.get('blind_farbe'), None
+    if blind:
+        if not lf or not (d / blind).exists(): sys.exit(f'deckel.blind: braucht ein Logo als Datei und die Datei {d / blind}')
+        if ver in ('keine', 'weiss-gepraegt') or karton: sys.exit('deckel.blind geht mit Folie auf Bezugspapier (veredelung: folie-…)')
+        shape = (d / blind).as_uri()
+        if bcol:   # dieselbe Form in ihrer Druckfarbe
+            svg = (d / blind).read_text(encoding='utf-8')
+            svg = re.sub(r'fill="[^"]*"', f'fill="{bcol}"', svg) if 'fill="' in svg else svg.replace('<svg', f'<svg fill="{bcol}"', 1)
+            (out / 'druck' / 'form-farbe.svg').write_text(svg, encoding='utf-8')
+    under = f'<img src="{(out / "druck" / "form-farbe.svg").as_uri()}" alt="">' if blind and bcol else ''
+    mark = f'<div class="stack">{under}<img class="{tone}" src="{logo}" alt=""></div>' if lf else wordmark(b).replace('class="wordmark"', f'class="wordmark" style="--fit: {lw / 100:.3f}"')
     pos = {'mitte': '', 'unten': ' pos-unten', 'oben': ' pos-oben'}.get(dk.get('logo_position', 'mitte'), '')
     title = esc(b.get('titel', ''))
     ctitle = f'<p class="ctitle">{title}</p>' if dk.get('titel_auf_deckel') else ''
     printed = ver == 'keine' or wm or fp   # gedruckt: ohne Veredelung; weiß gedruckt und darüber geprägt; oder als Farbvorlage der Folie
     front = f'<section class="pg cover{pos}">{mark + ctitle if printed else ""}</section>'
     back = f'<section class="pg cover"></section>'
-    form = f'<section class="pg cover form{pos}">{mark}{ctitle}</section>'
+    form = f'<section class="pg cover form{pos}">{mark.replace(under, "")}{ctitle}</section>'   # Form der Folie: nur das Logo
     vs = b['innen'].get('vorsatz', 'dunkel')
     vorsatz = shade(b['_bezug'], 0.55) if vs == 'dunkel' else '#efece6' if vs == 'hell' else vs if str(vs).startswith('#') else '#ffffff'
     if ep:   # Bild-Vorsatz: Seite 4 = linke Hälfte des vorderen Bilds (Deckel innen), Seite 5 = rechte Hälfte des hinteren (Rückdeckel innen)
@@ -423,17 +434,15 @@ def cmd_build(a):
     else:
         endp = '<section class="pg endpaper"></section>'
     cvars = f'--bezug: {b["_bezug"]}; --logo-w: {lw:.1f}%; --vorsatz: {vorsatz}; --wortmarke-farbe: {ink}; {fvars}'
-    blind = dk.get('blind')   # zusätzliche Blindprägung: Datei mit derselben Größe (viewBox) wie das Logo, z. B. eine Plakette darum
     if blind:
-        if not lf or not (d / blind).exists(): sys.exit(f'deckel.blind: braucht ein Logo als Datei und die Datei {d / blind}')
-        if ver in ('keine', 'weiss-gepraegt') or karton: sys.exit('deckel.blind geht mit Folie auf Bezugspapier (veredelung: folie-…)')
-        endp += f'<section class="pg cover form{pos}"><img class="logo" src="{(d / blind).as_uri()}" alt=""></section>'
+        endp += f'<section class="pg cover form{pos}"><div class="stack"><img src="{shape}" alt=""></div></section>'   # Form der Flächenprägung
     n_cov = (5 if ep else 4) + (1 if blind else 0)
     (out / 'druck' / 'umschlag.html').write_text(page_doc(cvars, front + back + form + endp, W, H, 'Umschlag', face, FIT_JS), encoding='utf-8')
     print_pdf(out / 'druck' / 'umschlag.html', out / 'druck' / 'umschlag.pdf', W, H, n_cov)
     rk = dk.get('ruecken', 'titel')
-    sin = f'<span class="stitle">{title}</span>' if rk == 'titel' or (rk == 'logo' and not logo) else f'<img class="slogo {tone}" src="{logo}" alt="">' if rk == 'logo' else ''
-    sp = f'<section class="pg spine">{sin if printed else ""}</section><section class="pg spine form">{sin}</section>'
+    sin = f'<span class="stitle">{title}</span>' if rk == 'titel' or (rk == 'logo' and not logo) else f'<div class="sstack">{under}<img class="{tone}" src="{logo}" alt=""></div>' if rk == 'logo' else ''
+    sform = sin.replace(under, '') if under else sin   # Form der Folie am Rücken: nur das Logo; eine farbige Fläche darunter ist dort gedruckt
+    sp = f'<section class="pg spine">{sin if printed else ""}</section><section class="pg spine form">{sform}</section>'
     (out / 'druck' / 'ruecken.html').write_text(page_doc(cvars, sp, spine, H, 'Rücken', face, FIT_JS), encoding='utf-8')
     print_pdf(out / 'druck' / 'ruecken.html', out / 'druck' / 'ruecken.pdf', spine, H, 2)
     print(f'→ Umschlag: Rücken {spine} mm, {"Karton" if karton else "Bezugspapier"} {b["_bezug"]}, {ver}')
@@ -495,6 +504,8 @@ def cmd_build(a):
     if ve and not wm and isinstance(dk.get('folie'), dict): m['foil'].update(dk['folie'])   # deckel.folie: Glanz, Metall … dieses Buchs (rough, metal, env)
     if not karton and dk.get('struktur'):   # deckel.struktur: Relief des Bezugspapiers (1 = normal, 2 = sehr rau)
         m['coverPaper'] = {**m.get('coverPaper', {}), 'amt': round(1.75 * float(dk['struktur']), 2), 'tone': round(min(0.9, 0.55 * (0.6 + 0.4 * float(dk['struktur']))), 2)}
+    if not karton and dk.get('korn'): m['coverPaper'] = {**m.get('coverPaper', {}), 'tile': float(dk['korn'])}   # deckel.korn: Größe der Papierstruktur (Kachel in mm, Standard 18; größer = gröber)
+    if dk.get('licht'): m['light'] = dk['licht']   # deckel.licht: raking (Streiflicht) · steep (steil) · [x, y, z]
     if ver == 'blind': m['light'] = 'raking'   # Blindprägung lebt vom Streiflicht
     json.dump(m, open(mf, 'w'))
     if not a.schnell:

@@ -21,7 +21,7 @@ Benannt nach Elizabeth Blackwell (1707–1758), die für *A Curious Herbal* 500 
 ```bash
 git clone https://github.com/svekesi/blackwell && cd blackwell
 ./setup.sh                                  # Python-Umgebung; braucht Python 3.10+ und Google Chrome
-./blackwell bauen books/beispiel            # baut das Beispiel im Hausstil (books/html67: die Live-Demo, raues Pink, Plakette blind geprägt, Logo in schwarzer und weißer Folie, jede Folie eine Doppelseite)
+./blackwell bauen books/beispiel            # baut das Beispiel im Hausstil (books/html67: die Live-Demo, raues Pink, weiße Plakette eingeprägt, Logo in farbiger Folie, jede Folie eine Doppelseite)
 ./blackwell zeigen books/beispiel           # http://127.0.0.1:4410/…
 ```
 
@@ -58,7 +58,9 @@ deckel:
                              # nur auf Bezugspapier: blind · folie-braun -schwarz -weiss -rot -gold -silber
                              # folie-druck: Folie in den Farben des Logos, auch mehrfarbig (Logo farbig anlegen)
   # blind: plakette.svg      # dazu eine Fläche blind geprägt (gleiche viewBox wie das Logo), z. B. eine Plakette um das Folienlogo
-  # struktur: 2              # Relief des Bezugspapiers (1 normal, 2–2.6 sehr rau) · folie: {rough: 0.3, metal: 0.1}  Glanz der Folie
+  # blind_farbe: "#f6f4f0"   # die Fläche zusätzlich in dieser Farbe gedruckt (z. B. weiße Plakette), auch am Rücken
+  # struktur: 1.5 · korn: 30 # Relief des Bezugspapiers (1 normal, 2 sehr rau) und Größe der Struktur (Kachel in mm, Standard 18)
+  # licht: raking            # raking (Streiflicht, zeigt die Struktur) · steep · folie: {rough: 0.3, metal: 0.1}  Glanz der Folie
   schrift: jost              # jost (geometrisch, klein) · grotesk breit kunst antiqua elegant plakat rund futura
   wortmarke: "maria\nmusterfrau"
   logo_breite: 0.68          # Anteil der Seitenbreite
