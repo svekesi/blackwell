@@ -94,12 +94,24 @@ class WlBook extends HTMLElement {
     const { id, url, range } = e.data, reply = (m) => this.frame.contentWindow?.postMessage({ type: 'blackwell:bytes', id, ...m }, '*', m.buf ? [m.buf] : []);
     if (url !== this.bookUrl) { reply({ error: 'nur die eigene .book-Datei' }); return; }
     try {
-      const r = await fetch(url, range ? { headers: { Range: range } } : {});
+      // „bytes=-N" (das Dateiende) löst bei fremden Servern einen CORS-Preflight aus, den statische Hosts (GitHub Pages) nicht beantworten;
+      // „bytes=A-B" ist ein einfacher Request. Darum erst die Größe (HEAD), dann der feste Bereich.
+      let rng = range;
+      const tail = /^bytes=-(\d+)$/.exec(rng || '');
+      if (tail) { const total = await size(url); if (total) rng = `bytes=${Math.max(0, total - Number(tail[1]))}-${total - 1}`; }
+      const r = await fetch(url, rng ? { headers: { Range: rng } } : {});
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      reply({ status: r.status, range: r.headers.get('Content-Range'), buf: await r.arrayBuffer() });
+      let cr = r.headers.get('Content-Range');
+      if (r.status === 206 && !cr) {   // fremder Server gibt Content-Range nicht frei (CORS): aus der Größe rechnen
+        const total = await size(url), m = /bytes=(\d*)-(\d*)/.exec(rng || '');
+        if (total && m) cr = `bytes=${m[1]}-${m[2] || total - 1}/${total}`.replace('bytes=', 'bytes ');
+      }
+      reply({ status: r.status, range: cr, buf: await r.arrayBuffer() });
     } catch (err) { reply({ error: `${url}: ${err.message}` }); }
   }
 }
+const sizes = new Map();
+const size = (url) => { if (!sizes.has(url)) sizes.set(url, fetch(url, { method: 'HEAD' }).then((r) => Number(r.headers.get('Content-Length')) || 0, () => 0)); return sizes.get(url); };
 if (!customElements.get('wl-book')) customElements.define('wl-book', WlBook);
 
 // Bare <book> → <wl-book> (wie die html67-Runtime: Attribute und Kinder wandern mit, Herkunft in data-h67)

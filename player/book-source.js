@@ -24,6 +24,8 @@ if (VIA) window.addEventListener('message', (e) => {
 });
 async function get(u, range) {
   if (!VIA) {
+    const tail = /^bytes=-(\d+)$/.exec(range || '');   // Dateiende: erst die Größe, dann ein fester Bereich (kein CORS-Preflight bei fremden Servern)
+    if (tail) { const n = Number((await fetch(u, { method: 'HEAD' })).headers.get('Content-Length')) || 0; if (n) range = `bytes=${Math.max(0, n - Number(tail[1]))}-${n - 1}`; }
     const r = await fetch(u, range ? { headers: { Range: range } } : {});
     if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`);
     return { status: r.status, range: r.headers.get('Content-Range'), buf: await r.arrayBuffer() };
